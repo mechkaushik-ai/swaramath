@@ -185,6 +185,11 @@ def test_steady_note_has_no_glide():
     assert k["vibrato_depth_cents"] == pytest.approx(0.0, abs=1e-6)
 
 
+def test_vibrato_depth_flat_near_band_edge():
+    k = gamaka.kinematics(fx.kampita(depth_cents=20.0, rate_hz=2.0, duration_s=8.0), SA, HOP)
+    assert k["vibrato_depth_cents"] == pytest.approx(20.0, rel=0.03)
+
+
 def test_vibrato_ignores_note_steps():
     t = np.arange(250) * HOP
     cents = 10 * np.sin(2 * np.pi * 6.0 * t) + np.where(t > 2.0, 700.0, 0.0)

@@ -9,7 +9,7 @@ rate and sine amplitude (depth).
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
-from scipy.signal import butter, sosfiltfilt
+from scipy.signal import butter, sosfiltfilt, sosfreqz
 
 MAX_GAP_S = 0.3
 GLIDE_CENTS_PER_S = 150.0
@@ -76,6 +76,7 @@ def kinematics(pitch_hz: np.ndarray, sa_hz: float, hop_s: float) -> dict[str, fl
         sos = butter(4, HIGHPASS_HZ / nyquist, btype="highpass", output="sos")
         resid = sosfiltfilt(sos, stable - stable.mean())
     else:
+        sos = None
         resid = stable - stable.mean()
     window = np.hanning(stable.size)
     spec = np.abs(np.fft.rfft(resid * window))
@@ -91,6 +92,11 @@ def kinematics(pitch_hz: np.ndarray, sa_hz: float, hop_s: float) -> dict[str, fl
             if denom:
                 shift = 0.5 * (a - c) / denom
                 peak = b - 0.25 * (a - c) * shift
-        out["vibrato_rate_hz"] = float((k + shift) * (freqs[1] - freqs[0]))
-        out["vibrato_depth_cents"] = float(2.0 * peak / window.sum())  # sine amplitude
+        rate = float((k + shift) * (freqs[1] - freqs[0]))
+        # Undo the zero-phase filter gain |H(f)|^2 at the peak (~8% loss near 2 Hz).
+        gain = (
+            abs(sosfreqz(sos, worN=[rate], fs=1.0 / hop_s)[1][0]) ** 2 if sos is not None else 1.0
+        )
+        out["vibrato_rate_hz"] = rate
+        out["vibrato_depth_cents"] = float(2.0 * peak / window.sum() / gain)  # sine amplitude
     return out
