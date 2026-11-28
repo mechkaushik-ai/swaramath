@@ -28,9 +28,15 @@ def fake_tracker(audio_path):
     return contour, np.ones_like(contour)
 
 
+def fake_classifier(audio_path):
+    """Stands in for AST + CLAP: tanpura in every window."""
+    return np.array([0.0, 5.0]), np.array([[0.9, 0.1], [0.8, 0.2]]), ["tanpura", "tabla"], "fake"
+
+
 @pytest.fixture(autouse=True)
 def no_models(monkeypatch):
     monkeypatch.setattr(pipeline, "default_tracker", lambda: fake_tracker)
+    monkeypatch.setattr(pipeline, "default_classifier", lambda: fake_classifier)
 
 
 def fake_separator(calls, trim_s=0.0):
@@ -107,6 +113,12 @@ def test_run_writes_tonal_analysis_and_tonic_override_skips_models(song, tmp_pat
     assert abs(tonal["tonic"]["hz"] - fx.SA_HZ) <= 2.0
     assert "Yaman" in [r["name"] for r in tonal["scale_candidates"]["ragas"][:3]]
     assert report["provenance"]["pitch"] == "fake_tracker"
+    assert report["provenance"]["instruments"] == "fake"
+    assert [i["name"] for i in report["instruments"]] == ["tanpura"]
+    secs = report["sections"]
+    assert secs[0]["start"] == 0.0 and secs[-1]["end"] == report["metadata"]["duration_s"]
+    assert "tanpura" in secs[0]["instruments"]
+    assert set(report["rhythm_analysis"]["onset_density"]) == {"mix", *demucs_sep.STEMS}
 
     def boom(*_):
         raise AssertionError("a model ran during rescore")
@@ -118,6 +130,7 @@ def test_run_writes_tonal_analysis_and_tonic_override_skips_models(song, tmp_pat
     assert time.perf_counter() - t0 < 0.1  # SPEC: override < 100 ms
     assert over["tonal_analysis"]["tonic"] == {"hz": 196.0, "confidence": 1.0, "source": "override"}
     assert over["tonal_analysis"]["bitmask"] != tonal["bitmask"]
+    assert over["sections"][0]["dominant_swaras"] != secs[0]["dominant_swaras"]
     assert pipeline.rescore(sid, None, cache)["tonal_analysis"]["tonic"] == tonal["tonic"]
     with pytest.raises(FileNotFoundError):
         pipeline.rescore("../" + tmp_path.name, None, cache)
@@ -129,3 +142,12 @@ def test_cli_rescore(song, tmp_path, capsys):
     capsys.readouterr()
     assert main(["rescore", sid, "--tonic", "261.63", "--cache-dir", str(cache)]) == 0
     assert '"source": "override"' in capsys.readouterr().out
+
+
+def test_features_recomputed_when_signals_or_backend_change(song, tmp_path):
+    cache = tmp_path / "cache"
+    pipeline.run(song, cache, separate=False, backend="librosa")
+    report = pipeline.run(song, cache, separator=fake_separator([]), backend="librosa")
+    assert set(report["rhythm_analysis"]["onset_density"]) == {"mix", *demucs_sep.STEMS}
+    sid = report["metadata"]["song_id"]
+    assert "librosa" in (cache / sid / "features.json").read_text()

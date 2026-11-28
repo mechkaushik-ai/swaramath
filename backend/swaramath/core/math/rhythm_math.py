@@ -45,3 +45,15 @@ def meter_estimate(beats_s: np.ndarray, downbeats_s: np.ndarray) -> int:
 def onset_density(onsets_s: np.ndarray, duration_s: float) -> float:
     """Onsets per second."""
     return float(len(onsets_s) / duration_s) if duration_s > 0 else 0.0
+
+
+def onset_times(envelope: np.ndarray, frame_s: float, delta: float = 0.1) -> np.ndarray:
+    """Onset times (s) from an onset-strength envelope: peaks above median + delta * range."""
+    from scipy.signal import find_peaks
+
+    env = np.asarray(envelope, dtype=float)
+    if env.size < 3 or env.max() == env.min():
+        return np.zeros(0)
+    height = np.median(env) + delta * (env.max() - env.min())
+    peaks, _ = find_peaks(env, height=height, distance=max(1, int(0.05 / frame_s)))
+    return peaks * frame_s

@@ -6,7 +6,9 @@ from pathlib import Path
 import pytest
 
 PKG = Path(__file__).parents[1] / "swaramath"
-AGPL_IMPORT = re.compile(r"^\s*(import|from)\s+(essentia|compiam)\b", re.M)
+AGPL_IMPORT = re.compile(
+    r"^\s*(import|from)\s+(essentia|compiam)\b|[\"'](essentia|compiam)[\".']", re.M
+)
 
 
 def test_no_agpl_import_outside_plugin_dir():
