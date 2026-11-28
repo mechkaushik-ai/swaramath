@@ -31,7 +31,9 @@ SR = 44100
 DEFAULT_CACHE = Path(os.environ.get("SWARAMATH_CACHE", "data/cache"))
 DURATION_TOLERANCE_S = 0.05
 SCHEMA_VERSION = "1.0.0"
-DRONE_SALIENCE = 0.2  # salience peak height (= stationarity) above which a drone is present
+DRONE_SALIENCE = (
+    0.5  # salience peak (stationarity / 0.15, capped at 1) above which a drone is present
+)
 
 
 def config_hash() -> str:

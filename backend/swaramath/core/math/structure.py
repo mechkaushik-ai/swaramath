@@ -60,6 +60,10 @@ def sections(
         bounds += [p * frame_s for p in peaks if min_s <= p * frame_s <= duration_s - min_s]
     bounds.append(float(duration_s))
     f = np.asarray(features, dtype=float)
+    # z-score each feature row so loud MFCC rows do not swamp chroma when labelling
+    f = (f - f.mean(axis=1, keepdims=True)) / np.where(
+        f.std(axis=1, keepdims=True) > 0, f.std(axis=1, keepdims=True), 1.0
+    )
     out, protos = [], []
     for start, end in zip(bounds[:-1], bounds[1:], strict=True):
         a = int(start / frame_s)

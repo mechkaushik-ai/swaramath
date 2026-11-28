@@ -66,6 +66,13 @@ def test_upload_report_override_round_trip(client, tmp_path):
     rows = client.get("/patterns", params={"within_mask": 4095}).json()
     assert rows[0]["tonic_hz"] == 196.0  # DuckDB mirror updated
 
+    assert len(client.get(f"/songs/{song_id}/pitch").json()["pitch_hz"]) == len(fx.yaman_phrase())
+    assert len(client.get(f"/songs/{song_id}/tdms").json()["tdms"]) == 120
+    assert client.get(f"/songs/{song_id}/audio/mix").status_code == 200
+    assert client.get(f"/songs/{song_id}/audio/vocals").status_code == 404  # not separated
+    assert client.get(f"/songs/{song_id}/audio/..%2Fanalysis.json").status_code == 404
+    assert [s["song_id"] for s in client.get("/songs").json()] == [song_id]
+
     csv_text = client.get(f"/songs/{song_id}/export", params={"format": "csv"}).text
     assert csv_text.startswith("song_id,")
     assert client.delete(f"/songs/{song_id}").json() == {"removed": [song_id]}

@@ -22,6 +22,7 @@ SMOOTH_CENTS = 5.0
 VOCAL_WEIGHT = 0.5
 SNAP_CENTS = 30
 OCTAVE_SLACK = 50 / 1200  # a tonic a few cents above the median still counts as below
+DRONE_STATIONARITY = 0.15  # measured: bare melody 0.01, tanpura at -12 dB 0.18, at 0 dB 0.46
 ROTATIONS = (("primary", 0), ("primary_as_pa", -700), ("primary_as_ma", -500))
 
 
@@ -42,7 +43,9 @@ def median_spectrum(y: np.ndarray) -> tuple[np.ndarray, float]:
 def salience_folded(y: np.ndarray, sr: int) -> np.ndarray:
     """1200-bin (1 cent) harmonic-sum salience folded onto one octave.
 
-    Peak height = stationarity, so a mix without a drone barely moves the estimate.
+    Peak height = min(1, stationarity / DRONE_STATIONARITY): a drone, even a quiet one, outweighs
+    the vocal histogram (which loses lead notes that sit on drone partials), while a mix without
+    a drone barely moves the estimate.
     """
     mag, stationarity = median_spectrum(y)
     freqs = np.fft.rfftfreq(N_FFT, 1.0 / sr)
@@ -54,7 +57,8 @@ def salience_folded(y: np.ndarray, sr: int) -> np.ndarray:
         sal += HARMONIC_DECAY ** (h - 1) * np.interp(h * f0, freqs, mag, right=0.0)
     bins = np.mod(np.round(cents), 1200).astype(int)
     folded = np.bincount(bins, weights=sal, minlength=1200)
-    return _normalise(gaussian_filter1d(folded, SMOOTH_CENTS, mode="wrap")) * stationarity
+    weight = min(1.0, stationarity / DRONE_STATIONARITY)
+    return _normalise(gaussian_filter1d(folded, SMOOTH_CENTS, mode="wrap")) * weight
 
 
 def vocal_folded(pitch_hz: np.ndarray) -> np.ndarray:

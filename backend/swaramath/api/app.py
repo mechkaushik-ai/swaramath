@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
 from swaramath import pipeline
@@ -102,6 +102,40 @@ def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None =
                 time.sleep(0.1)
 
         return StreamingResponse(stream(), media_type="text/event-stream")
+
+    @app.get("/songs")
+    def list_songs(limit: int = 200) -> list[dict]:
+        with db_lock:
+            return store.patterns(limit=min(max(limit, 1), 1000))
+
+    @app.get("/songs/{song_id}/pitch")
+    def pitch(song_id: str) -> dict:
+        """Lead contour for the pitch view: Hz per 16 ms frame, 0.0 = unvoiced."""
+        import numpy as np
+
+        report_path(song_id)
+        hz = np.load(cache_root / song_id / "pitch_hz.npy")
+        return {"hop_s": 0.016, "pitch_hz": np.round(hz, 2).tolist()}
+
+    @app.get("/songs/{song_id}/tdms")
+    def tdms(song_id: str) -> dict:
+        import numpy as np
+
+        report_path(song_id)
+        return {"tdms": np.round(np.load(cache_root / song_id / "tdms.npy"), 7).tolist()}
+
+    @app.get("/songs/{song_id}/audio/{name}")
+    def audio(song_id: str, name: str) -> FileResponse:
+        """mix or a Demucs stem, streamed to the local workbench only."""
+        from swaramath.extractors.demucs_sep import STEMS
+
+        report_path(song_id)
+        if name not in ("mix", *STEMS):
+            raise HTTPException(404, "unknown stem")
+        path = cache_root / song_id / ("mix.flac" if name == "mix" else f"stems/{name}.flac")
+        if not path.exists():
+            raise HTTPException(404, "stem not separated")
+        return FileResponse(path, media_type="audio/flac")
 
     @app.get("/songs/{song_id}")
     def get_report(song_id: str) -> dict:
