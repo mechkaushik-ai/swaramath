@@ -1,0 +1,2750 @@
+{
+ "schema_version": "1.0.0",
+ "melakartas": [
+  {
+   "number": 1,
+   "name": "Kanakangi",
+   "scale": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    8,
+    9
+   ],
+   "mask": 935
+  },
+  {
+   "number": 2,
+   "name": "Ratnangi",
+   "scale": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1447
+  },
+  {
+   "number": 3,
+   "name": "Ganamurthi",
+   "scale": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2471
+  },
+  {
+   "number": 4,
+   "name": "Vanaspathi",
+   "scale": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1703
+  },
+  {
+   "number": 5,
+   "name": "Manavathi",
+   "scale": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2727
+  },
+  {
+   "number": 6,
+   "name": "Thanarupi",
+   "scale": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    10,
+    11
+   ],
+   "mask": 3239
+  },
+  {
+   "number": 7,
+   "name": "Senavathi",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    9
+   ],
+   "mask": 939
+  },
+  {
+   "number": 8,
+   "name": "Hanumathodi",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1451
+  },
+  {
+   "number": 9,
+   "name": "Dhenuka",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2475
+  },
+  {
+   "number": 10,
+   "name": "Natakapriya",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1707
+  },
+  {
+   "number": 11,
+   "name": "Kokilapriya",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2731
+  },
+  {
+   "number": 12,
+   "name": "Rupavathi",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    10,
+    11
+   ],
+   "mask": 3243
+  },
+  {
+   "number": 13,
+   "name": "Gayakapriya",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    9
+   ],
+   "mask": 947
+  },
+  {
+   "number": 14,
+   "name": "Vakulabharanam",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1459
+  },
+  {
+   "number": 15,
+   "name": "Mayamalavagowla",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2483
+  },
+  {
+   "number": 16,
+   "name": "Chakravakam",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1715
+  },
+  {
+   "number": 17,
+   "name": "Suryakantham",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2739
+  },
+  {
+   "number": 18,
+   "name": "Hatakambari",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    10,
+    11
+   ],
+   "mask": 3251
+  },
+  {
+   "number": 19,
+   "name": "Jhankaradhwani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    9
+   ],
+   "mask": 941
+  },
+  {
+   "number": 20,
+   "name": "Natabhairavi",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1453
+  },
+  {
+   "number": 21,
+   "name": "Keeravani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2477
+  },
+  {
+   "number": 22,
+   "name": "Kharaharapriya",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1709
+  },
+  {
+   "number": 23,
+   "name": "Gowrimanohari",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2733
+  },
+  {
+   "number": 24,
+   "name": "Varunapriya",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    10,
+    11
+   ],
+   "mask": 3245
+  },
+  {
+   "number": 25,
+   "name": "Mararanjani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    8,
+    9
+   ],
+   "mask": 949
+  },
+  {
+   "number": 26,
+   "name": "Charukesi",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1461
+  },
+  {
+   "number": 27,
+   "name": "Sarasangi",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2485
+  },
+  {
+   "number": 28,
+   "name": "Harikambhoji",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1717
+  },
+  {
+   "number": 29,
+   "name": "Dheerasankarabharanam",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2741
+  },
+  {
+   "number": 30,
+   "name": "Naganandini",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    10,
+    11
+   ],
+   "mask": 3253
+  },
+  {
+   "number": 31,
+   "name": "Yagapriya",
+   "scale": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9
+   ],
+   "mask": 953
+  },
+  {
+   "number": 32,
+   "name": "Ragavardhini",
+   "scale": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1465
+  },
+  {
+   "number": 33,
+   "name": "Gangeyabhushani",
+   "scale": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2489
+  },
+  {
+   "number": 34,
+   "name": "Vagadheeswari",
+   "scale": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1721
+  },
+  {
+   "number": 35,
+   "name": "Shulini",
+   "scale": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2745
+  },
+  {
+   "number": 36,
+   "name": "Chalanata",
+   "scale": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    10,
+    11
+   ],
+   "mask": 3257
+  },
+  {
+   "number": 37,
+   "name": "Salagam",
+   "scale": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mask": 967
+  },
+  {
+   "number": 38,
+   "name": "Jalarnavam",
+   "scale": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    8,
+    10
+   ],
+   "mask": 1479
+  },
+  {
+   "number": 39,
+   "name": "Jhalavarali",
+   "scale": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2503
+  },
+  {
+   "number": 40,
+   "name": "Navaneetham",
+   "scale": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    9,
+    10
+   ],
+   "mask": 1735
+  },
+  {
+   "number": 41,
+   "name": "Pavani",
+   "scale": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2759
+  },
+  {
+   "number": 42,
+   "name": "Raghupriya",
+   "scale": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    10,
+    11
+   ],
+   "mask": 3271
+  },
+  {
+   "number": 43,
+   "name": "Gavambhodi",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mask": 971
+  },
+  {
+   "number": 44,
+   "name": "Bhavapriya",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    8,
+    10
+   ],
+   "mask": 1483
+  },
+  {
+   "number": 45,
+   "name": "Shubhapantuvarali",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2507
+  },
+  {
+   "number": 46,
+   "name": "Shadvidamargini",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    9,
+    10
+   ],
+   "mask": 1739
+  },
+  {
+   "number": 47,
+   "name": "Suvarnangi",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2763
+  },
+  {
+   "number": 48,
+   "name": "Divyamani",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    10,
+    11
+   ],
+   "mask": 3275
+  },
+  {
+   "number": 49,
+   "name": "Dhavalambari",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mask": 979
+  },
+  {
+   "number": 50,
+   "name": "Namanarayani",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    8,
+    10
+   ],
+   "mask": 1491
+  },
+  {
+   "number": 51,
+   "name": "Kamavardhini",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2515
+  },
+  {
+   "number": 52,
+   "name": "Ramapriya",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    9,
+    10
+   ],
+   "mask": 1747
+  },
+  {
+   "number": 53,
+   "name": "Gamanashrama",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2771
+  },
+  {
+   "number": 54,
+   "name": "Vishwambari",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    10,
+    11
+   ],
+   "mask": 3283
+  },
+  {
+   "number": 55,
+   "name": "Shamalangi",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mask": 973
+  },
+  {
+   "number": 56,
+   "name": "Shanmukhapriya",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    8,
+    10
+   ],
+   "mask": 1485
+  },
+  {
+   "number": 57,
+   "name": "Simhendramadhyamam",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2509
+  },
+  {
+   "number": 58,
+   "name": "Hemavathi",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    9,
+    10
+   ],
+   "mask": 1741
+  },
+  {
+   "number": 59,
+   "name": "Dharmavathi",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2765
+  },
+  {
+   "number": 60,
+   "name": "Neethimathi",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    10,
+    11
+   ],
+   "mask": 3277
+  },
+  {
+   "number": 61,
+   "name": "Kanthamani",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mask": 981
+  },
+  {
+   "number": 62,
+   "name": "Rishabhapriya",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    8,
+    10
+   ],
+   "mask": 1493
+  },
+  {
+   "number": 63,
+   "name": "Latangi",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2517
+  },
+  {
+   "number": 64,
+   "name": "Vachaspathi",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    10
+   ],
+   "mask": 1749
+  },
+  {
+   "number": 65,
+   "name": "Mechakalyani",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2773
+  },
+  {
+   "number": 66,
+   "name": "Chitrambari",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    10,
+    11
+   ],
+   "mask": 3285
+  },
+  {
+   "number": 67,
+   "name": "Sucharitra",
+   "scale": [
+    0,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mask": 985
+  },
+  {
+   "number": 68,
+   "name": "Jyotiswarupini",
+   "scale": [
+    0,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10
+   ],
+   "mask": 1497
+  },
+  {
+   "number": 69,
+   "name": "Dhatuvardhani",
+   "scale": [
+    0,
+    3,
+    4,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2521
+  },
+  {
+   "number": 70,
+   "name": "Nasikabhushani",
+   "scale": [
+    0,
+    3,
+    4,
+    6,
+    7,
+    9,
+    10
+   ],
+   "mask": 1753
+  },
+  {
+   "number": 71,
+   "name": "Kosalam",
+   "scale": [
+    0,
+    3,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2777
+  },
+  {
+   "number": 72,
+   "name": "Rasikapriya",
+   "scale": [
+    0,
+    3,
+    4,
+    6,
+    7,
+    10,
+    11
+   ],
+   "mask": 3289
+  }
+ ],
+ "thaats": [
+  {
+   "name": "Bilawal",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2741,
+   "melakarta": 29
+  },
+  {
+   "name": "Kalyan",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2773,
+   "melakarta": 65
+  },
+  {
+   "name": "Khamaj",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1717,
+   "melakarta": 28
+  },
+  {
+   "name": "Kafi",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1709,
+   "melakarta": 22
+  },
+  {
+   "name": "Asavari",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1453,
+   "melakarta": 20
+  },
+  {
+   "name": "Bhairavi",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1451,
+   "melakarta": 8
+  },
+  {
+   "name": "Bhairav",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2483,
+   "melakarta": 15
+  },
+  {
+   "name": "Poorvi",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2515,
+   "melakarta": 51
+  },
+  {
+   "name": "Marwa",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2771,
+   "melakarta": 53
+  },
+  {
+   "name": "Todi",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2507,
+   "melakarta": 45
+  }
+ ],
+ "ragas": [
+  {
+   "name": "Yaman",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2773,
+   "parent_thaat": "Kalyan",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    -1,
+    2,
+    4,
+    6,
+    9,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    9,
+    7,
+    6,
+    4,
+    2,
+    0
+   ],
+   "vadi": 4,
+   "samvadi": 11,
+   "curated": false
+  },
+  {
+   "name": "Bhupali",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    7,
+    9
+   ],
+   "mask": 661,
+   "parent_thaat": "Kalyan",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    12
+   ],
+   "avarohana": [
+    12,
+    9,
+    7,
+    4,
+    2,
+    0
+   ],
+   "vadi": 4,
+   "samvadi": 9,
+   "curated": false
+  },
+  {
+   "name": "Shuddha Kalyan",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2773,
+   "parent_thaat": "Kalyan",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    9,
+    7,
+    6,
+    4,
+    2,
+    0
+   ],
+   "vadi": 4,
+   "samvadi": 9,
+   "curated": false
+  },
+  {
+   "name": "Hindol",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    4,
+    6,
+    9,
+    11
+   ],
+   "mask": 2641,
+   "parent_thaat": "Kalyan",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    4,
+    6,
+    9,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    9,
+    6,
+    4,
+    0
+   ],
+   "vadi": 9,
+   "samvadi": 4,
+   "curated": false
+  },
+  {
+   "name": "Kedar",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2805,
+   "parent_thaat": "Kalyan",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 5,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Hameer",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2805,
+   "parent_thaat": "Kalyan",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 9,
+   "samvadi": 4,
+   "curated": false
+  },
+  {
+   "name": "Kamod",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2805,
+   "parent_thaat": "Kalyan",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 7,
+   "samvadi": 2,
+   "curated": false
+  },
+  {
+   "name": "Bilawal",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2741,
+   "parent_thaat": "Bilawal",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    9,
+    7,
+    5,
+    4,
+    2,
+    0
+   ],
+   "vadi": 9,
+   "samvadi": 4,
+   "curated": false
+  },
+  {
+   "name": "Durga",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    5,
+    7,
+    9
+   ],
+   "mask": 677,
+   "parent_thaat": "Bilawal",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    5,
+    7,
+    9,
+    12
+   ],
+   "avarohana": [
+    12,
+    9,
+    7,
+    5,
+    2,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Deshkar",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    7,
+    9
+   ],
+   "mask": 661,
+   "parent_thaat": "Bilawal",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 9,
+   "samvadi": 4,
+   "curated": false
+  },
+  {
+   "name": "Bihag",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2805,
+   "parent_thaat": "Bilawal",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": [
+    -1,
+    0,
+    4,
+    5,
+    7,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    9,
+    7,
+    6,
+    7,
+    4,
+    5,
+    4,
+    2,
+    0
+   ],
+   "vadi": 4,
+   "samvadi": 11,
+   "curated": false
+  },
+  {
+   "name": "Khamaj",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10,
+    11
+   ],
+   "mask": 3765,
+   "parent_thaat": "Khamaj",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": [
+    0,
+    4,
+    5,
+    7,
+    9,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    9,
+    7,
+    5,
+    4,
+    2,
+    0
+   ],
+   "vadi": 4,
+   "samvadi": 11,
+   "curated": false
+  },
+  {
+   "name": "Desh",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10,
+    11
+   ],
+   "mask": 3765,
+   "parent_thaat": "Khamaj",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": [
+    0,
+    2,
+    5,
+    7,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    9,
+    7,
+    5,
+    4,
+    2,
+    0
+   ],
+   "vadi": 2,
+   "samvadi": 7,
+   "curated": false
+  },
+  {
+   "name": "Tilak Kamod",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10,
+    11
+   ],
+   "mask": 3765,
+   "parent_thaat": "Khamaj",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 2,
+   "samvadi": 7,
+   "curated": false
+  },
+  {
+   "name": "Kafi",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1709,
+   "parent_thaat": "Kafi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    9,
+    7,
+    5,
+    3,
+    2,
+    0
+   ],
+   "vadi": 7,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Bageshri",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1709,
+   "parent_thaat": "Kafi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    3,
+    5,
+    9,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    9,
+    5,
+    3,
+    2,
+    0
+   ],
+   "vadi": 5,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Bhimpalasi",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1709,
+   "parent_thaat": "Kafi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    -2,
+    0,
+    3,
+    5,
+    7,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    9,
+    7,
+    5,
+    3,
+    2,
+    0
+   ],
+   "vadi": 5,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Brindavani Sarang",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    5,
+    7,
+    10,
+    11
+   ],
+   "mask": 3237,
+   "parent_thaat": "Kafi",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": [
+    0,
+    2,
+    5,
+    7,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    7,
+    5,
+    2,
+    0
+   ],
+   "vadi": 2,
+   "samvadi": 7,
+   "curated": false
+  },
+  {
+   "name": "Megh",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    5,
+    7,
+    10
+   ],
+   "mask": 1189,
+   "parent_thaat": "Kafi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 2,
+   "samvadi": 7,
+   "curated": false
+  },
+  {
+   "name": "Asavari",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1453,
+   "parent_thaat": "Asavari",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    5,
+    7,
+    8,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    8,
+    7,
+    5,
+    3,
+    2,
+    0
+   ],
+   "vadi": 8,
+   "samvadi": 3,
+   "curated": false
+  },
+  {
+   "name": "Jaunpuri",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1453,
+   "parent_thaat": "Asavari",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    5,
+    7,
+    8,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    8,
+    7,
+    5,
+    3,
+    2,
+    0
+   ],
+   "vadi": 8,
+   "samvadi": 3,
+   "curated": false
+  },
+  {
+   "name": "Darbari Kanada",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1453,
+   "parent_thaat": "Asavari",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 2,
+   "samvadi": 7,
+   "curated": false
+  },
+  {
+   "name": "Bhairavi",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1451,
+   "parent_thaat": "Bhairavi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    8,
+    7,
+    5,
+    3,
+    1,
+    0
+   ],
+   "vadi": 5,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Malkauns",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    3,
+    5,
+    8,
+    10
+   ],
+   "mask": 1321,
+   "parent_thaat": "Bhairavi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    8,
+    5,
+    3,
+    0
+   ],
+   "vadi": 5,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Bhairav",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2483,
+   "parent_thaat": "Bhairav",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    8,
+    7,
+    5,
+    4,
+    1,
+    0
+   ],
+   "vadi": 8,
+   "samvadi": 1,
+   "curated": false
+  },
+  {
+   "name": "Ahir Bhairav",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1715,
+   "parent_thaat": null,
+   "parent_melakarta": 16,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 5,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Poorvi",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2547,
+   "parent_thaat": "Poorvi",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 4,
+   "samvadi": 11,
+   "curated": false
+  },
+  {
+   "name": "Shree",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2515,
+   "parent_thaat": "Poorvi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 1,
+   "samvadi": 7,
+   "curated": false
+  },
+  {
+   "name": "Puriya Dhanashree",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2515,
+   "parent_thaat": "Poorvi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 7,
+   "samvadi": 1,
+   "curated": false
+  },
+  {
+   "name": "Marwa",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    9,
+    11
+   ],
+   "mask": 2643,
+   "parent_thaat": "Marwa",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": [
+    0,
+    1,
+    4,
+    6,
+    9,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    9,
+    6,
+    4,
+    1,
+    0
+   ],
+   "vadi": 1,
+   "samvadi": 9,
+   "curated": false
+  },
+  {
+   "name": "Puriya",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    9,
+    11
+   ],
+   "mask": 2643,
+   "parent_thaat": "Marwa",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 4,
+   "samvadi": 11,
+   "curated": false
+  },
+  {
+   "name": "Sohini",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    6,
+    9,
+    11
+   ],
+   "mask": 2643,
+   "parent_thaat": "Marwa",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 9,
+   "samvadi": 4,
+   "curated": false
+  },
+  {
+   "name": "Lalit",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    6,
+    8,
+    11
+   ],
+   "mask": 2419,
+   "parent_thaat": "Poorvi",
+   "parent_melakarta": null,
+   "within_parent": false,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 5,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Miyan ki Todi",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2507,
+   "parent_thaat": "Todi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 8,
+   "samvadi": 3,
+   "curated": false
+  },
+  {
+   "name": "Multani",
+   "tradition": "hindustani",
+   "scale": [
+    0,
+    1,
+    3,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2507,
+   "parent_thaat": "Todi",
+   "parent_melakarta": null,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": 7,
+   "samvadi": 0,
+   "curated": false
+  },
+  {
+   "name": "Shankarabharanam",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2741,
+   "parent_thaat": null,
+   "parent_melakarta": 29,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Kalyani",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mask": 2773,
+   "parent_thaat": null,
+   "parent_melakarta": 65,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Kharaharapriya",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1709,
+   "parent_thaat": null,
+   "parent_melakarta": 22,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Hanumatodi",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1451,
+   "parent_thaat": null,
+   "parent_melakarta": 8,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Mayamalavagowla",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2483,
+   "parent_thaat": null,
+   "parent_melakarta": 15,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Keeravani",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2477,
+   "parent_thaat": null,
+   "parent_melakarta": 21,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Shanmukhapriya",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    8,
+    10
+   ],
+   "mask": 1485,
+   "parent_thaat": null,
+   "parent_melakarta": 56,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Charukesi",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1461,
+   "parent_thaat": null,
+   "parent_melakarta": 26,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Simhendramadhyamam",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    8,
+    11
+   ],
+   "mask": 2509,
+   "parent_thaat": null,
+   "parent_melakarta": 57,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Harikambhoji",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mask": 1717,
+   "parent_thaat": null,
+   "parent_melakarta": 28,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Natabhairavi",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mask": 1453,
+   "parent_thaat": null,
+   "parent_melakarta": 20,
+   "within_parent": true,
+   "arohana": null,
+   "avarohana": null,
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Mohanam",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    4,
+    7,
+    9
+   ],
+   "mask": 661,
+   "parent_thaat": null,
+   "parent_melakarta": 28,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    12
+   ],
+   "avarohana": [
+    12,
+    9,
+    7,
+    4,
+    2,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Hamsadhwani",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    4,
+    7,
+    11
+   ],
+   "mask": 2197,
+   "parent_thaat": null,
+   "parent_melakarta": 29,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    4,
+    7,
+    11,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    7,
+    4,
+    2,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Abhogi",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    9
+   ],
+   "mask": 557,
+   "parent_thaat": null,
+   "parent_melakarta": 22,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    3,
+    5,
+    9,
+    12
+   ],
+   "avarohana": [
+    12,
+    9,
+    5,
+    3,
+    2,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Hindolam",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    3,
+    5,
+    8,
+    10
+   ],
+   "mask": 1321,
+   "parent_thaat": null,
+   "parent_melakarta": 20,
+   "within_parent": true,
+   "arohana": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    8,
+    5,
+    3,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Madhyamavati",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    5,
+    7,
+    10
+   ],
+   "mask": 1189,
+   "parent_thaat": null,
+   "parent_melakarta": 22,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    5,
+    7,
+    10,
+    12
+   ],
+   "avarohana": [
+    12,
+    10,
+    7,
+    5,
+    2,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Shuddha Saveri",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    5,
+    7,
+    9
+   ],
+   "mask": 677,
+   "parent_thaat": null,
+   "parent_melakarta": 29,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    5,
+    7,
+    9,
+    12
+   ],
+   "avarohana": [
+    12,
+    9,
+    7,
+    5,
+    2,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Bilahari",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mask": 2741,
+   "parent_thaat": null,
+   "parent_melakarta": 29,
+   "within_parent": true,
+   "arohana": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    9,
+    7,
+    5,
+    4,
+    2,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  },
+  {
+   "name": "Saveri",
+   "tradition": "carnatic",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    11
+   ],
+   "mask": 2483,
+   "parent_thaat": null,
+   "parent_melakarta": 15,
+   "within_parent": true,
+   "arohana": [
+    0,
+    1,
+    5,
+    7,
+    8,
+    12
+   ],
+   "avarohana": [
+    12,
+    11,
+    8,
+    7,
+    5,
+    4,
+    1,
+    0
+   ],
+   "vadi": null,
+   "samvadi": null,
+   "curated": false
+  }
+ ]
+}
