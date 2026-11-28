@@ -67,6 +67,22 @@ def render_sine(contour_hz: np.ndarray, sr: int = 44100) -> np.ndarray:
     return (0.5 * np.sin(phase) * (f > 0)).astype(np.float32)
 
 
+def tanpura(duration_s: float, sa_hz: float = SA_HZ, sr: int = 44100) -> np.ndarray:
+    """Steady drone of mandra Pa, Sa, Sa, mandra Sa with 8 decaying harmonics (Phase 3 tonic)."""
+    t = np.arange(int(duration_s * sr)) / sr
+    y = np.zeros_like(t)
+    for f in (sa_hz * 0.75, sa_hz, sa_hz, sa_hz / 2):
+        for h in range(1, 9):
+            y += 0.05 * 0.6 ** (h - 1) * np.sin(2 * np.pi * f * h * t)
+    return y.astype(np.float32)
+
+
+def with_tanpura(contour_hz: np.ndarray, sa_hz: float = SA_HZ, sr: int = 44100) -> np.ndarray:
+    """Sine lead over a tanpura drone at the same Sa."""
+    lead = render_sine(contour_hz, sr)
+    return lead + tanpura(lead.size / sr, sa_hz, sr)[: lead.size]
+
+
 def render_clicks(beats_s: np.ndarray, duration_s: float, sr: int = 44100) -> np.ndarray:
     y = np.zeros(int(duration_s * sr), dtype=np.float32)
     burst = np.hanning(441).astype(np.float32)  # 10 ms
