@@ -1,4 +1,4 @@
-"""swaramath command line: analyze, rescore (tonic override) and purge."""
+"""swaramath command line: analyze, rescore (tonic override), export, serve and purge."""
 
 import argparse
 import json
@@ -27,6 +27,17 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("-o", "--output", type=Path)
     r.add_argument("--cache-dir", type=Path)
 
+    e = sub.add_parser("export", help="write a cached report as JSON or CSV")
+    e.add_argument("song_id")
+    e.add_argument("--format", choices=["json", "csv"], default="json")
+    e.add_argument("-o", "--output", type=Path)
+    e.add_argument("--cache-dir", type=Path)
+
+    s = sub.add_parser("serve", help="run the local API on 127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--host", default="127.0.0.1", help="0.0.0.0 only inside Docker")
+    s.add_argument("--cache-dir", type=Path)
+
     p = sub.add_parser("purge", help="delete cached audio, stems and arrays")
     p.add_argument("song_id", nargs="?")
     p.add_argument("--all", action="store_true")
@@ -40,6 +51,26 @@ def main(argv: list[str] | None = None) -> int:
     from swaramath import pipeline
 
     cache = args.cache_dir or pipeline.DEFAULT_CACHE
+    if args.command == "serve":
+        import uvicorn
+
+        from swaramath.api.app import create_app
+
+        uvicorn.run(create_app(cache), host=args.host, port=args.port)
+        return 0
+    if args.command == "export":
+        from swaramath.storage import exporters
+
+        path = cache / args.song_id / "analysis.json"
+        if args.song_id.startswith(".") or "/" in args.song_id or not path.exists():
+            parser.error(f"no cached analysis for {args.song_id!r}")
+        report = json.loads(path.read_text())
+        text = exporters.to_csv(report) if args.format == "csv" else exporters.to_json(report)
+        if args.output:
+            args.output.write_text(text)
+        else:
+            print(text)
+        return 0
     if args.command in ("analyze", "rescore"):
         if args.command == "rescore":
             report = pipeline.rescore(args.song_id, args.tonic, cache)
@@ -50,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.no_cache:
                 pipeline.purge(cache, report["metadata"]["song_id"])
                 report["artifacts"] = {}
+        _mirror(report, cache)
         text = json.dumps(report, indent=2)
         if args.output:
             args.output.write_text(text)
@@ -62,6 +94,18 @@ def main(argv: list[str] | None = None) -> int:
     removed = pipeline.purge(cache, None if args.all else args.song_id)
     print(f"removed {len(removed)} song(s)", file=sys.stderr)
     return 0
+
+
+def _mirror(report: dict, cache: Path) -> None:
+    """Upsert into cache/swaramath.duckdb when the storage extra is installed."""
+    from importlib.util import find_spec
+
+    if find_spec("duckdb") is None:
+        return
+    from swaramath.storage.duckdb_store import Store
+
+    cache.mkdir(parents=True, exist_ok=True)
+    Store(cache / "swaramath.duckdb").upsert(report)
 
 
 if __name__ == "__main__":
