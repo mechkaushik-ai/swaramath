@@ -70,7 +70,7 @@ RAGAS: list[tuple] = [
      [0, 1, 4, 6, 9, 11, 12], [12, 11, 9, 6, 4, 1, 0], 1, 9),
     ("Puriya", "hindustani", [0, 1, 4, 6, 9, 11], "Marwa", None, None, 4, 11),
     ("Sohini", "hindustani", [0, 1, 4, 6, 9, 11], "Marwa", None, None, 9, 4),
-    ("Lalit", "hindustani", [0, 1, 4, 5, 6, 8, 11], "Marwa", None, None, 5, 0),
+    ("Lalit", "hindustani", [0, 1, 4, 5, 6, 8, 11], "Poorvi", None, None, 5, 0),
     ("Miyan ki Todi", "hindustani", [0, 1, 3, 6, 7, 8, 11], "Todi", None, None, 8, 3),
     ("Multani", "hindustani", [0, 1, 3, 6, 7, 8, 11], "Todi", None, None, 7, 0),
     # Carnatic (vadi/samvadi are a Hindustani concept; left empty)
@@ -104,8 +104,12 @@ RAGAS: list[tuple] = [
 ]  # fmt: skip
 
 
+def parent_scale(parent: str | int) -> list[int]:
+    return THAATS[parent]["scale"] if isinstance(parent, str) else MELAKARTAS[parent]["scale"]
+
+
 def parent_mask(parent: str | int) -> int:
-    return THAATS[parent]["mask"] if isinstance(parent, str) else MELAKARTAS[parent]["mask"]
+    return bitmask(parent_scale(parent))
 
 
 def build() -> dict:

@@ -2,15 +2,20 @@
 
 Short unvoiced gaps (< 0.3 s) are linearly interpolated, the contour is lightly smoothed
 (Gaussian, sigma 1 frame), then differentiated to velocity (cents/s) and curvature (cents/s^2).
-Vibrato rate and depth come from an FFT of the detrended contour in the 2-10 Hz band.
+Vibrato: on the longest stable-note segment (split at jumps > 80 cents/frame), a zero-phase
+1.5 Hz Butterworth high-pass removes slow meend, then the FFT peak in the 2-10 Hz band gives
+rate and sine amplitude (depth).
 """
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
+from scipy.signal import butter, sosfiltfilt
 
 MAX_GAP_S = 0.3
 GLIDE_CENTS_PER_S = 150.0
 VIBRATO_BAND_HZ = (2.0, 10.0)
+HIGHPASS_HZ = 1.5
+NOTE_JUMP_CENTS = 80.0  # per frame; above any 2-10 Hz vibrato at 16 ms hop
 
 
 def fill_short_gaps(cents: np.ndarray, voiced: np.ndarray, hop_s: float) -> np.ndarray:
@@ -30,6 +35,8 @@ def fill_short_gaps(cents: np.ndarray, voiced: np.ndarray, hop_s: float) -> np.n
 
 def kinematics(pitch_hz: np.ndarray, sa_hz: float, hop_s: float) -> dict[str, float]:
     """Glide fraction, velocity/curvature stats and vibrato rate/depth. Finite on any input."""
+    if sa_hz <= 0 or hop_s <= 0:
+        raise ValueError("sa_hz and hop_s must be positive")
     f = np.asarray(pitch_hz, dtype=float)
     voiced = f > 0
     cents = np.zeros_like(f)
@@ -60,21 +67,30 @@ def kinematics(pitch_hz: np.ndarray, sa_hz: float, hop_s: float) -> dict[str, fl
     out["velocity_abs_max"] = float(np.abs(vel).max())
     out["curvature_abs_mean"] = float(np.abs(curv).mean())
 
-    # Vibrato from the unsmoothed contour: sigma = 1 frame damps 5.5 Hz by ~14%.
-    t = np.arange(raw.size)
-    detrended = raw - np.polyval(np.polyfit(t, raw, 1), t)
-    spec = np.abs(np.fft.rfft(detrended * np.hanning(raw.size)))
-    freqs = np.fft.rfftfreq(raw.size, hop_s)
+    # Vibrato from the unsmoothed contour (sigma = 1 frame damps 5.5 Hz by ~14%).
+    cuts = np.flatnonzero(np.abs(np.diff(raw)) > NOTE_JUMP_CENTS) + 1
+    pieces = np.split(raw, cuts)
+    stable = max(pieces, key=len)
+    nyquist = 0.5 / hop_s
+    if stable.size > 27 and HIGHPASS_HZ < nyquist:  # sosfiltfilt needs > 3 * filter length
+        sos = butter(4, HIGHPASS_HZ / nyquist, btype="highpass", output="sos")
+        resid = sosfiltfilt(sos, stable - stable.mean())
+    else:
+        resid = stable - stable.mean()
+    window = np.hanning(stable.size)
+    spec = np.abs(np.fft.rfft(resid * window))
+    freqs = np.fft.rfftfreq(stable.size, hop_s)
     band = (freqs >= VIBRATO_BAND_HZ[0]) & (freqs <= VIBRATO_BAND_HZ[1])
-    if band.any() and spec[band].max() > 0:
+    if band.any() and window.sum() > 0 and spec[band].max() > 1e-9:
         k = np.flatnonzero(band)[np.argmax(spec[band])]
-        # Parabolic interpolation around the peak bin for sub-bin rate accuracy.
+        # Parabolic interpolation around the peak bin for sub-bin rate and amplitude.
+        shift, peak = 0.0, spec[k]
         if 0 < k < spec.size - 1:
             a, b, c = spec[k - 1], spec[k], spec[k + 1]
             denom = a - 2 * b + c
-            shift = 0.5 * (a - c) / denom if denom else 0.0
-        else:
-            shift = 0.0
+            if denom:
+                shift = 0.5 * (a - c) / denom
+                peak = b - 0.25 * (a - c) * shift
         out["vibrato_rate_hz"] = float((k + shift) * (freqs[1] - freqs[0]))
-        out["vibrato_depth_cents"] = float(np.sqrt(2.0) * detrended.std())  # sine amplitude
+        out["vibrato_depth_cents"] = float(2.0 * peak / window.sum())  # sine amplitude
     return out

@@ -22,7 +22,7 @@ def rhythm_stats(beats_s: np.ndarray) -> dict[str, float]:
 
 def local_tempo(beats_s: np.ndarray, window: int = 8) -> tuple[np.ndarray, np.ndarray]:
     """(times, bpm) using the median IBI over a sliding window of beats."""
-    b = np.sort(np.asarray(beats_s, dtype=float))
+    b = np.unique(np.asarray(beats_s, dtype=float))  # sorted, duplicate beats dropped
     ibi = np.diff(b)
     if ibi.size == 0:
         return np.zeros(0), np.zeros(0)

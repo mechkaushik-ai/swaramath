@@ -27,6 +27,8 @@ def tdms(
 
     With no voiced pair at the lag (silence, clip shorter than tau) the surface is uniform.
     """
+    if sa_hz <= 0 or hop_s <= 0:
+        raise ValueError("sa_hz and hop_s must be positive")
     f = np.asarray(pitch_hz, dtype=float)
     lag = max(1, int(round(tau_s / hop_s)))
     surface = np.zeros((N_FINE_BINS, N_FINE_BINS))

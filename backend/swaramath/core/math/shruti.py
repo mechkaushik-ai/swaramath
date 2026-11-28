@@ -68,6 +68,8 @@ SHRUTI_CENTS = np.array([s.cents for s in SHRUTIS])
 
 def voiced_cents(pitch_hz: np.ndarray, sa_hz: float) -> np.ndarray:
     """Unfolded tonic-relative cents of voiced frames only (0.0 Hz frames are dropped)."""
+    if sa_hz <= 0:
+        raise ValueError("sa_hz must be positive")
     f = np.asarray(pitch_hz, dtype=float)
     f = f[f > 0]
     return 1200.0 * np.log2(f / sa_hz)

@@ -20,9 +20,12 @@ def test_catalog_contents():
     for r in ragas.values():
         assert r["mask"] == bitmask(r["scale"])
         assert 0 in r["scale"]
-        # Ragas may exceed their parent only by using both forms of one swara (e.g. n and N).
-        both_forms = any({a, a + 1} <= set(r["scale"]) for a in (1, 3, 5, 8, 10))
-        assert r["within_parent"] or both_forms, r["name"]
+        # Notes outside the parent must be the other form of a swara the parent has (e.g. N
+        # beside n). Pairs: r/R, g/G, m/M, d/D, n/N.
+        parent = set(generate_catalog.parent_scale(r["parent_thaat"] or r["parent_melakarta"]))
+        twin = {1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5, 8: 9, 9: 8, 10: 11, 11: 10}
+        extra = set(r["scale"]) - parent
+        assert all(twin.get(x) in parent and twin.get(x) in r["scale"] for x in extra), r["name"]
         for phrase in (r["arohana"], r["avarohana"]):
             if phrase:
                 assert {s % 12 for s in phrase} <= set(r["scale"]), r["name"]

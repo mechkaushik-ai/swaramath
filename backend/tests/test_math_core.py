@@ -28,6 +28,8 @@ def test_bhupali_bitmask_661_and_pentatonic_entropy():
     p = pcd_of(fx.bhupali())
     assert melakarta.bitmask(shruti.active_pitch_classes(p)) == 661
     assert shruti.entropy_bits(p) <= np.log2(5) + 1e-9  # 2.32 bits
+    # 11 equal notes, Sa three times (S, S', S): -(3/11 log2 3/11 + 4 * 2/11 log2 2/11)
+    assert shruti.entropy_bits(p) == pytest.approx(2.2999, abs=5e-5)
 
 
 def test_shruti_deltas_exact():
@@ -136,8 +138,12 @@ def test_markov_rows_and_distances():
     assert d == pytest.approx(markov.markov_distance(q, p))
 
 
-def test_jsd_disjoint_is_one():
+def test_jsd_exact_values():
     assert markov.jsd([1, 0], [0, 1]) == pytest.approx(1.0)
+    assert markov.jsd([1, 0], [0.5, 0.5]) == pytest.approx(0.3113, abs=5e-5)
+    p = np.tile(np.eye(12)[0], (12, 1))
+    q = np.tile(np.r_[0.5, 0.5, np.zeros(10)], (12, 1))
+    assert markov.markov_distance(p, q) == pytest.approx(0.3113, abs=5e-5)
 
 
 def test_note_events_drop_short_runs():
@@ -179,6 +185,14 @@ def test_steady_note_has_no_glide():
     assert k["vibrato_depth_cents"] == pytest.approx(0.0, abs=1e-6)
 
 
+def test_vibrato_ignores_note_steps():
+    t = np.arange(250) * HOP
+    cents = 10 * np.sin(2 * np.pi * 6.0 * t) + np.where(t > 2.0, 700.0, 0.0)
+    k = gamaka.kinematics(SA * 2 ** (cents / 1200), SA, HOP)
+    assert k["vibrato_rate_hz"] == pytest.approx(6.0, abs=0.2)
+    assert k["vibrato_depth_cents"] == pytest.approx(10.0, rel=0.15)
+
+
 def test_short_gaps_are_bridged():
     f = fx.kampita()
     f[50:55] = 0.0  # 80 ms dropout
@@ -202,6 +216,17 @@ def test_drift_and_meter():
     assert rhythm_math.meter_estimate(b, b[::4]) == 4
     t, bpm = rhythm_math.local_tempo(b)
     assert np.allclose(bpm, 120.0)
+    _, bpm_dup = rhythm_math.local_tempo(np.r_[b, b[:5]], window=1)
+    assert np.isfinite(bpm_dup).all()
+
+
+def test_invalid_tonic_or_hop_raises():
+    with pytest.raises(ValueError):
+        shruti.voiced_cents(np.array([100.0]), 0.0)
+    with pytest.raises(ValueError):
+        tdms.tdms(np.array([100.0]), SA, 0.0)
+    with pytest.raises(ValueError):
+        gamaka.kinematics(np.array([100.0]), -1.0, HOP)
 
 
 # --- NaN safety: silence and short clips ---
