@@ -52,6 +52,8 @@ def sections(
     features: np.ndarray, duration_s: float, frame_s: float = FRAME_S, min_s: float = MIN_SECTION_S
 ) -> list[dict]:
     """[{label, start, end}] covering 0..duration_s. Short or flat input gives one section."""
+    if np.ndim(features) != 2 or np.shape(features)[1] == 0:
+        return [{"label": "A", "start": 0.0, "end": round(float(duration_s), 3)}]
     nov = novelty(features, frame_s)
     bounds = [0.0]
     if nov.size:

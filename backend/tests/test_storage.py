@@ -15,7 +15,12 @@ def report(song_id, contour, bpm, instruments=("tanpura",)):
     tonal, _ = tonal_analysis(contour, tonic_hz=fx.SA_HZ)
     return {
         "schema_version": "1.0.0",
-        "metadata": {"song_id": song_id, "title": song_id, "duration_s": 9.0},
+        "metadata": {
+            "song_id": song_id,
+            "title": song_id,
+            "duration_s": 9.0,
+            "stems_dir": "/home/someone/cache/x/stems",
+        },  # fmt: skip
         "provenance": {"config_hash": "abc"},
         "tonal_analysis": tonal,
         "rhythm_analysis": {"bpm": bpm, "drift_cv": 0.0, "meter": 4},
@@ -71,6 +76,31 @@ def test_bitmask_subset_query_finds_parents(store):
 
 def test_exporters_drop_paths_and_flatten_sections():
     r = report("bhupali00000000", fx.bhupali(), 120.0)
-    assert "/private/path" not in exporters.to_json(r)
+    r["tonal_analysis"]["tdms_path"] = "/home/someone/cache/x/tdms.npy"
+    text = exporters.to_json(r)
+    assert "/private/path" not in text and "/home/someone" not in text
     rows = list(csv.DictReader(io.StringIO(exporters.to_csv(r))))
     assert len(rows) == 1 and rows[0]["bitmask"] == "661" and rows[0]["instruments"] == "tanpura"
+
+
+def test_catalog_has_ragas_melakartas_thaats(store):
+    kinds = dict(
+        store.con.execute("SELECT kind, count(*) FROM raga_catalog GROUP BY kind").fetchall()
+    )
+    assert kinds["melakarta"] == 72 and kinds["thaat"] == 10 and kinds["raga"] >= 50
+    assert "Kalyan" in store.compatible_parents("yaman0000000000", kind="thaat")
+    assert "Mechakalyani" in store.compatible_parents("yaman0000000000", kind="melakarta")
+
+
+def test_failed_upsert_rolls_back(store):
+    bad = report("bad0000000000000", fx.bhupali(), 120.0)
+    bad["sections"] = [{"label": "A"}]  # missing keys -> KeyError mid-transaction
+    with pytest.raises(KeyError):
+        store.upsert(bad)
+    assert store.patterns(raga="nothing") == []  # connection still usable
+    assert (
+        store.con.execute(
+            "SELECT count(*) FROM songs WHERE song_id = 'bad0000000000000'"
+        ).fetchone()[0]
+        == 0
+    )

@@ -32,7 +32,7 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setattr(pipeline, "default_tracker", lambda: tracker)
     monkeypatch.setattr(pipeline, "default_classifier", lambda: classifier)
-    with TestClient(create_app(tmp_path / "cache")) as c:
+    with TestClient(create_app(tmp_path / "cache"), base_url="http://127.0.0.1") as c:
         yield c
 
 
@@ -55,6 +55,10 @@ def test_upload_report_override_round_trip(client, tmp_path):
     song_id = updates[-1]["song_id"]
 
     report = client.get(f"/songs/{song_id}").json()
+    assert (
+        report["metadata"]["stems_dir"] is None
+        and report["tonal_analysis"]["tdms_path"] == "tdms.npy"
+    )
     assert report["schema_version"] == "1.0.0" and "artifacts" not in report
     assert report["metadata"]["analysis_profile"] == "classical_modal"  # tanpura present
     assert abs(report["tonal_analysis"]["tonic"]["hz"] - fx.SA_HZ) <= 2.0
@@ -77,6 +81,10 @@ def test_upload_report_override_round_trip(client, tmp_path):
     assert csv_text.startswith("song_id,")
     assert client.delete(f"/songs/{song_id}").json() == {"removed": [song_id]}
     assert client.get(f"/songs/{song_id}").status_code == 404
+
+
+def test_rejects_foreign_host_header(client):
+    assert client.get("/songs", headers={"host": "evil.example"}).status_code == 400
 
 
 def test_rejects_bad_ids_and_values(client):
