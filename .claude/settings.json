@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR/backend\" && uv run pytest -m 'not slow' -q >&2 && uv run ruff check . >&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
