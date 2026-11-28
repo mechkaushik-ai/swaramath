@@ -103,7 +103,7 @@ def test_cli_analyze_no_cache(song, tmp_path):
     args = ["analyze", str(song), "-o", str(out), "--cache-dir", str(cache)]
     assert main([*args, "--no-separate", "--no-cache", "--backend", "librosa"]) == 0
     assert out.exists()
-    assert list(cache.iterdir()) == []  # audio and arrays deleted
+    assert [p.name for p in cache.iterdir()] == ["swaramath.duckdb"]  # audio and arrays gone
 
 
 def test_run_writes_tonal_analysis_and_tonic_override_skips_models(song, tmp_path):

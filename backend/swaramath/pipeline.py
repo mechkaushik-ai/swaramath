@@ -30,6 +30,22 @@ from swaramath.extractors import beat_this_rhythm, demucs_sep, pyin_pitch, swift
 SR = 44100
 DEFAULT_CACHE = Path(os.environ.get("SWARAMATH_CACHE", "data/cache"))
 DURATION_TOLERANCE_S = 0.05
+SCHEMA_VERSION = "1.0.0"
+DRONE_SALIENCE = 0.2  # salience peak height (= stationarity) above which a drone is present
+
+
+def config_hash() -> str:
+    """Short hash of every tunable that changes a number in the report."""
+    from swaramath.core.math import scoring, shruti, tdms, tonic
+
+    cfg = {
+        "weights": scoring.WEIGHTS,
+        "tdms": [tdms.TAU_S, tdms.ALPHA, tdms.SIGMA_BINS],
+        "fine_bins": shruti.N_FINE_BINS,
+        "tonic": [tonic.VOCAL_WEIGHT, tonic.N_HARMONICS, tonic.TONIC_FMIN, tonic.TONIC_FMAX],
+        "voicing": swiftf0_pitch.VOICING_THRESHOLD,
+    }
+    return hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def song_id(path: Path) -> str:
@@ -105,24 +121,35 @@ def run(
     pitch_tracker: Callable[[Path], tuple] | None = None,
     rhythm_tracker: Callable[[Path], tuple] = beat_this_rhythm.track,
     instrument_classifier: Callable[[Path], tuple] | None = None,
+    on_stage: Callable[[str], None] = lambda stage: None,
 ) -> dict:
-    """Stages 0-3. Models run only when their cached arrays are missing."""
+    """Stages 0-3. Models run only when their cached arrays are missing.
+
+    on_stage(name) is called as each stage starts (the API streams it as progress).
+    """
+    on_stage("ingest")
     song_dir = ingest(Path(path), cache_root)
     mix = song_dir / "mix.flac"
     signals = {"mix": mix}
     if separate:
+        on_stage("separation")
         stems = separator(mix, song_dir / "stems")
         check_stems(mix, stems)
         signals |= stems
+    on_stage("features")
     feature_backend = extract_features(song_dir, signals, backend)
+    on_stage("pitch")
     pitch_tracker = pitch_tracker or default_tracker()
     extract_pitch(song_dir, signals.get("vocals", mix), pitch_tracker)
+    on_stage("rhythm")
     extract_rhythm(song_dir, mix, rhythm_tracker)
+    on_stage("instruments")
     accomp = accompaniment(song_dir, signals)
     extract_instruments(song_dir, accomp, instrument_classifier or default_classifier())
     extract_sections(song_dir)
+    on_stage("analysis")
     report = {
-        "schema_version": "0.4.0-partial",
+        "schema_version": SCHEMA_VERSION,
         "metadata": {
             "song_id": song_dir.name,
             "title": Path(path).stem,
@@ -138,6 +165,7 @@ def run(
             "rhythm": _npz_model(song_dir / "rhythm.npz"),
             "instruments": _npz_model(song_dir / "instruments.npz"),
             "structure": "foote-novelty (ADR 0002)",
+            "config_hash": config_hash(),
         },
         "artifacts": {
             name: str(song_dir / f)
@@ -261,6 +289,8 @@ def _stage3(song_dir: Path, report: dict, tonic_hz: float | None = None) -> dict
     pitch = np.load(song_dir / "pitch_hz.npy")
     salience = np.load(song_dir / "salience.npy")
     report["tonal_analysis"], surface = tonal_analysis(pitch, salience, tonic_hz)
+    drone = float(salience.max()) >= DRONE_SALIENCE
+    report["metadata"]["analysis_profile"] = "classical_modal" if drone else "contemporary"
     np.save(song_dir / "tdms.npy", surface)
     report["tonal_analysis"]["tdms_path"] = str(song_dir / "tdms.npy")
     rhythm = np.load(song_dir / "rhythm.npz")

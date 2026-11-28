@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
-      - run: uv sync --frozen --extra features
+      - run: uv sync --frozen --extra features --extra api
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -m "not slow" -q
