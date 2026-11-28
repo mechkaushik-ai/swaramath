@@ -13,7 +13,7 @@
 ## Verify (run before claiming done)
 
 ```bash
-cd backend && uv run pytest -m "not slow" -q && uv run ruff check . && uv run ruff format --check .
+cd backend && uv sync --extra features && uv run pytest -m "not slow" -q && uv run ruff check . && uv run ruff format --check .
 cd frontend && pnpm install --frozen-lockfile && pnpm exec tsc --noEmit && pnpm build
 docker build -f docker/Dockerfile.backend .
 ```
