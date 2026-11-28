@@ -31,9 +31,19 @@ def tonal_analysis(
         "tonic": {"hz": sa, "confidence": conf, "source": source},
         "tonic_candidates": candidates,
     }
-    if sa is None:
+    if sa is None:  # same keys as a voiced song, so the report shape never depends on input
         empty = np.full((shruti.N_FINE_BINS,) * 2, 1.0 / shruti.N_FINE_BINS**2)
-        return out | {"bitmask": 0, "active_semitones": [], "scale_candidates": {}}, empty
+        return out | {
+            "bitmask": 0,
+            "active_semitones": [],
+            "entropy_bits": 0.0,
+            "pcd_12": [0.0] * 12,
+            "shruti_22_weights": [0.0] * len(shruti.SHRUTIS),
+            "swara_moments": {},
+            "markov_12x12": np.full((12, 12), 1 / 12).round(5).tolist(),
+            "gamaka_profile": gamaka.kinematics(np.zeros(1), 1.0, hop_s),
+            "scale_candidates": {"melakartas": [], "thaats": [], "ragas": []},
+        }, empty
 
     cents = shruti.voiced_cents(pitch_hz, sa)
     pcd = shruti.pcd_12(cents)
@@ -73,8 +83,13 @@ def rhythm_analysis(
         name: round(rhythm_math.onset_density(rhythm_math.onset_times(env, frame_s), duration_s), 3)
         for name, env in onset_envelopes.items()
     }
+    tempo_t, tempo_bpm = rhythm_math.local_tempo(beats_s)
     return {
         "bpm": round(stats["bpm"], 2),
+        "local_tempo": {
+            "times": np.round(tempo_t, 3).tolist(),
+            "bpm": np.round(tempo_bpm, 2).tolist(),
+        },
         "drift_cv": round(stats["drift_cv"], 4),
         "meter": rhythm_math.meter_estimate(beats_s, downbeats_s),
         "beats": np.round(beats_s, 3).tolist(),

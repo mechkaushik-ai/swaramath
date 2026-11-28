@@ -77,14 +77,23 @@ def extract_features(song_dir: Path, signals: dict[str, Path], backend_name: str
 
     from swaramath import features
 
+    out = song_dir / "features.npz"
+    meta = song_dir / "features.json"
+    key = {"backend": backend_name, "signals": sorted(signals)}
+    if out.exists() and meta.exists():
+        cached = json.loads(meta.read_text())
+        if cached["key"] == key:  # same signals and requested backend
+            return cached["used"]
     backend = features.get_backend(backend_name)
     arrays = {}
     for name, p in signals.items():
         y, sr = sf.read(str(p), dtype="float32", always_2d=True)
         for key, value in features.extract(y.T, sr, backend).items():
             arrays[f"{name}_{key}"] = value
-    np.savez_compressed(song_dir / "features.npz", **arrays)
-    return f"{backend.name} {backend.version}"
+    np.savez_compressed(out, **arrays)
+    used = f"{backend.name} {backend.version}"
+    meta.write_text(json.dumps({"key": key, "used": used}))
+    return used
 
 
 def run(
@@ -253,6 +262,7 @@ def _stage3(song_dir: Path, report: dict, tonic_hz: float | None = None) -> dict
     salience = np.load(song_dir / "salience.npy")
     report["tonal_analysis"], surface = tonal_analysis(pitch, salience, tonic_hz)
     np.save(song_dir / "tdms.npy", surface)
+    report["tonal_analysis"]["tdms_path"] = str(song_dir / "tdms.npy")
     rhythm = np.load(song_dir / "rhythm.npz")
     feats = np.load(song_dir / "features.npz")
     from swaramath import features

@@ -142,3 +142,12 @@ def test_cli_rescore(song, tmp_path, capsys):
     capsys.readouterr()
     assert main(["rescore", sid, "--tonic", "261.63", "--cache-dir", str(cache)]) == 0
     assert '"source": "override"' in capsys.readouterr().out
+
+
+def test_features_recomputed_when_signals_or_backend_change(song, tmp_path):
+    cache = tmp_path / "cache"
+    pipeline.run(song, cache, separate=False, backend="librosa")
+    report = pipeline.run(song, cache, separator=fake_separator([]), backend="librosa")
+    assert set(report["rhythm_analysis"]["onset_density"]) == {"mix", *demucs_sep.STEMS}
+    sid = report["metadata"]["song_id"]
+    assert "librosa" in (cache / sid / "features.json").read_text()

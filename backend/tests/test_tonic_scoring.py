@@ -87,3 +87,11 @@ def test_candidates_filtered_by_bitmask_with_fallback():
 def test_tonic_override_rejects_nonpositive():
     with pytest.raises(ValueError):
         tonal_analysis(fx.bhupali(), tonic_hz=0.0)
+
+
+def test_report_shape_is_the_same_for_silence():
+    voiced, _ = tonal_analysis(fx.bhupali())
+    silent, _ = tonal_analysis(np.zeros(100))
+    assert silent.keys() == voiced.keys()
+    assert silent["scale_candidates"].keys() == voiced["scale_candidates"].keys()
+    assert silent["gamaka_profile"].keys() == voiced["gamaka_profile"].keys()

@@ -2,7 +2,8 @@
 
 Both run through Hugging Face transformers (instruments extra), imported lazily. AST scores an
 instrument only when AudioSet has a label of that name; CLAP covers every name, so Indian
-instruments missing from AudioSet still get a score. Per window, confidence = max of the two.
+instruments missing from AudioSet still get a score (each label vs one negative prompt, so
+scores are independent). Per window, confidence = max of the two.
 """
 
 from pathlib import Path
@@ -12,6 +13,7 @@ import numpy as np
 AST_MODEL = "MIT/ast-finetuned-audioset-10-10-0.4593"
 CLAP_MODEL = "laion/clap-htsat-unfused"
 WINDOW_S, HOP_S = 10.0, 5.0
+NEGATIVE_PROMPT = "silence or background noise"
 LABELS = [
     "tanpura", "harmonium", "tabla", "sitar", "mridangam", "veena", "violin", "flute",
     "sarangi", "santoor", "shehnai", "ghatam", "guitar", "piano", "drum kit", "bass guitar",
@@ -50,7 +52,9 @@ def classify(audio_path: Path) -> tuple[np.ndarray, np.ndarray, list[str], str]:
     ast_cols = {j: id_by_name[n] for j, n in enumerate(LABELS) if n in id_by_name}
     clap_proc = ClapProcessor.from_pretrained(CLAP_MODEL)
     clap = ClapModel.from_pretrained(CLAP_MODEL).eval()
-    prompts = [f"the sound of {n}" for n in LABELS]
+    # Each label is scored against one shared negative prompt, not softmaxed against the other
+    # labels, so instruments playing together can all pass the threshold.
+    prompts = [f"the sound of {n}" for n in LABELS] + [NEGATIVE_PROMPT]
 
     probs = np.zeros((len(starts), len(LABELS)))
     with torch.no_grad():
@@ -59,7 +63,8 @@ def classify(audio_path: Path) -> tuple[np.ndarray, np.ndarray, list[str], str]:
             sig = torch.sigmoid(logits).numpy()
             inputs = clap_proc(text=prompts, audio=[c48], sampling_rate=48000,
                                return_tensors="pt", padding=True)  # fmt: skip
-            soft = clap(**inputs).logits_per_audio.softmax(dim=-1)[0].numpy()
+            logits_c = clap(**inputs).logits_per_audio[0]
+            soft = torch.sigmoid(logits_c[:-1] - logits_c[-1]).numpy()
             for j in range(len(LABELS)):
                 probs[i, j] = max(soft[j], sig[ast_cols[j]] if j in ast_cols else 0.0)
     return starts, probs, LABELS, f"{AST_MODEL} + {CLAP_MODEL}"
