@@ -1,5 +1,6 @@
 import shutil
 import time
+from importlib.util import find_spec
 
 import numpy as np
 import pytest
@@ -110,6 +111,10 @@ def test_run_writes_tonal_analysis_and_tonic_override_skips_models(song, tmp_pat
     cache = tmp_path / "cache"
     report = pipeline.run(song, cache, separator=fake_separator([]), backend="librosa")
     tonal = report["tonal_analysis"]
+    if find_spec("pydantic"):
+        from swaramath.report import SongAnalysisReport
+
+        SongAnalysisReport.model_validate(report)  # schema 1.0.0 contract
     assert abs(tonal["tonic"]["hz"] - fx.SA_HZ) <= 2.0
     assert "Yaman" in [r["name"] for r in tonal["scale_candidates"]["ragas"][:3]]
     assert report["provenance"]["pitch"] == "fake_tracker"

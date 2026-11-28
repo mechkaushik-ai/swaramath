@@ -1,8 +1,41 @@
 :root {
   font-family: system-ui, sans-serif;
   color-scheme: light dark;
+  --muted: #888;
+  --accent: #3a8dde;
 }
-body {
-  margin: 0;
-  padding: 2rem 1rem;
-}
+body { margin: 0; padding: 1rem; }
+header { display: flex; align-items: center; gap: 1rem; }
+header h1 { margin: 0; }
+button { cursor: pointer; }
+button[aria-pressed='true'], button[aria-current='true'] { font-weight: 700; }
+.muted { color: var(--muted); }
+.error { color: #d33; }
+.upload { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
+.upload p { margin: 0; flex-basis: 100%; }
+.layout { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; }
+aside ul { list-style: none; padding: 0; }
+aside button { width: 100%; text-align: left; background: none; border: 0; padding: 0.3rem 0; color: inherit; }
+.summary { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; }
+.tonic .candidates, .tonic form { display: flex; gap: 0.5rem; margin: 0.5rem 0; flex-wrap: wrap; }
+.mixer { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
+.mixer .stems { display: flex; gap: 1rem; flex-basis: 100%; }
+.mixer .stems label { display: flex; flex-direction: column; font-size: 0.85rem; }
+canvas.pitch { width: 100%; max-width: 900px; border: 1px solid #8884; }
+.timeline .row { display: flex; align-items: center; gap: 0.5rem; margin: 2px 0; }
+.timeline .name { width: 140px; font-size: 0.85rem; }
+.timeline .track { position: relative; flex: 1; height: 18px; background: #8882; }
+.timeline .bar { position: absolute; top: 2px; bottom: 2px; background: var(--accent); color: white; font-size: 11px; padding-left: 3px; overflow: hidden; }
+.timeline .sec-B { background: #8a5cd6; } .timeline .sec-C { background: #d68a2e; } .timeline .sec-D { background: #2ea68a; }
+.timeline .playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: #d33; }
+table { border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 0.2rem 0.6rem; text-align: left; border-bottom: 1px solid #8883; }
+.patterns form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; margin-bottom: 1rem; }
+.patterns label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.patterns tr { cursor: pointer; }
+.heatmaps { display: flex; gap: 2rem; flex-wrap: wrap; }
+.heatmap figcaption { font-size: 0.85rem; margin-bottom: 0.3rem; }
+.heatmap .axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+@media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }

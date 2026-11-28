@@ -13,15 +13,21 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
 from swaramath import pipeline
+from swaramath.report import SongAnalysisReport
 from swaramath.storage import exporters
 from swaramath.storage.duckdb_store import Store
 
 SONG_ID = re.compile(r"^[0-9a-f]{16}$")
 SUFFIX = re.compile(r"^\.[A-Za-z0-9]{1,8}$")
+MAX_UPLOAD_BYTES = 1 << 30  # 1 GiB
+MAX_JOBS = 200  # finished jobs beyond this are forgotten (oldest first)
+# Host header allow-list: blocks DNS-rebinding pages from reaching the local API.
+TRUSTED_HOSTS = ["127.0.0.1", "localhost"]
 
 
 class TonicOverride(BaseModel):
@@ -36,6 +42,7 @@ def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None =
     jobs: dict[str, dict] = {}
     worker = ThreadPoolExecutor(max_workers=1)  # models are heavy: one song at a time
     app = FastAPI(title="SwaraMath", version=pipeline.__version__)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=TRUSTED_HOSTS)
 
     def report_path(song_id: str) -> Path:
         if not SONG_ID.match(song_id):
@@ -74,7 +81,18 @@ def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None =
         uploads.mkdir(exist_ok=True)
         job_id = uuid.uuid4().hex
         dest = uploads / (job_id + (suffix if SUFFIX.match(suffix) else ".bin"))
-        dest.write_bytes(await file.read())
+        size = 0
+        with open(dest, "wb") as out:
+            while chunk := await file.read(1 << 20):
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    out.close()
+                    dest.unlink(missing_ok=True)
+                    raise HTTPException(413, "file larger than 1 GiB")
+                out.write(chunk)
+        finished = [k for k, j in jobs.items() if j["status"] in ("done", "error")]
+        for k in finished[: max(0, len(jobs) - MAX_JOBS)]:
+            del jobs[k]
         jobs[job_id] = {"job_id": job_id, "status": "queued", "stage": None}
         worker.submit(analyze, job_id, dest, separate, backend)
         return jobs[job_id]
@@ -103,9 +121,44 @@ def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None =
 
         return StreamingResponse(stream(), media_type="text/event-stream")
 
+    @app.get("/songs")
+    def list_songs(limit: int = 200) -> list[dict]:
+        with db_lock:
+            return store.patterns(limit=min(max(limit, 1), 1000))
+
+    @app.get("/songs/{song_id}/pitch")
+    def pitch(song_id: str) -> dict:
+        """Lead contour for the pitch view: Hz per 16 ms frame, 0.0 = unvoiced."""
+        import numpy as np
+
+        report_path(song_id)
+        hz = np.load(cache_root / song_id / "pitch_hz.npy")
+        return {"hop_s": 0.016, "pitch_hz": np.round(hz, 2).tolist()}
+
+    @app.get("/songs/{song_id}/tdms")
+    def tdms(song_id: str) -> dict:
+        import numpy as np
+
+        report_path(song_id)
+        return {"tdms": np.round(np.load(cache_root / song_id / "tdms.npy"), 7).tolist()}
+
+    @app.get("/songs/{song_id}/audio/{name}")
+    def audio(song_id: str, name: str) -> FileResponse:
+        """mix or a Demucs stem, streamed to the local workbench only."""
+        from swaramath.extractors.demucs_sep import STEMS
+
+        report_path(song_id)
+        if name not in ("mix", *STEMS):
+            raise HTTPException(404, "unknown stem")
+        path = cache_root / song_id / ("mix.flac" if name == "mix" else f"stems/{name}.flac")
+        if not path.exists():
+            raise HTTPException(404, "stem not separated")
+        return FileResponse(path, media_type="audio/flac")
+
     @app.get("/songs/{song_id}")
     def get_report(song_id: str) -> dict:
-        return json.loads(exporters.to_json(json.loads(report_path(song_id).read_text())))
+        report = exporters.public(json.loads(report_path(song_id).read_text()))
+        return SongAnalysisReport.model_validate(report).model_dump()
 
     @app.post("/songs/{song_id}/tonic")
     def override_tonic(song_id: str, body: TonicOverride) -> dict:
@@ -115,7 +168,7 @@ def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None =
         report = pipeline.rescore(song_id, body.hz, cache_root)
         with db_lock:
             store.upsert(report)
-        return json.loads(exporters.to_json(report))
+        return SongAnalysisReport.model_validate(exporters.public(report)).model_dump()
 
     @app.get("/songs/{song_id}/export")
     def export(song_id: str, format: str = "json") -> PlainTextResponse:

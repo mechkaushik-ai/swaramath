@@ -121,3 +121,10 @@ def test_section_rollup():
     assert 0 < out[0]["entropy_bits"] <= np.log2(5) + 1e-9
     silent = section_rollup(secs, np.zeros(10), None, np.zeros(0), [])
     assert silent[0]["dominant_swaras"] == [] and silent[0]["bpm"] == 0.0
+
+
+def test_labels_ignore_one_loud_feature_row():
+    f = _aba_features()
+    f[0] += 1000.0  # a large-offset row (like MFCC 1) must not decide the labels
+    assert [s["label"] for s in structure.sections(f, 90.0)] == ["A", "B", "A"]
+    assert structure.sections(np.zeros((24, 0)), 5.0) == [{"label": "A", "start": 0.0, "end": 5.0}]

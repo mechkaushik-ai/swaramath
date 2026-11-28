@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS song_sections (
     instruments VARCHAR[]
 );
 CREATE TABLE IF NOT EXISTS raga_catalog (
+    kind VARCHAR,  -- raga, melakarta or thaat
+    number INTEGER,  -- Melakarta number (melakarta rows)
     name VARCHAR,
     tradition VARCHAR,
     mask INTEGER,

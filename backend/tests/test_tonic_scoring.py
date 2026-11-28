@@ -95,3 +95,9 @@ def test_report_shape_is_the_same_for_silence():
     assert silent.keys() == voiced.keys()
     assert silent["scale_candidates"].keys() == voiced["scale_candidates"].keys()
     assert silent["gamaka_profile"].keys() == voiced["gamaka_profile"].keys()
+
+
+def test_quiet_drone_saturates_salience_weight():
+    lead = fx.render_sine(fx.bhupali())
+    mix = lead + 0.25 * fx.tanpura(lead.size / SR + 0.1)[: lead.size]  # drone about -12 dB
+    assert tonic.salience_folded(mix, SR).max() == pytest.approx(1.0)

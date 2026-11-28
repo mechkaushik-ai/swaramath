@@ -32,7 +32,7 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setattr(pipeline, "default_tracker", lambda: tracker)
     monkeypatch.setattr(pipeline, "default_classifier", lambda: classifier)
-    with TestClient(create_app(tmp_path / "cache")) as c:
+    with TestClient(create_app(tmp_path / "cache"), base_url="http://127.0.0.1") as c:
         yield c
 
 
@@ -55,6 +55,10 @@ def test_upload_report_override_round_trip(client, tmp_path):
     song_id = updates[-1]["song_id"]
 
     report = client.get(f"/songs/{song_id}").json()
+    assert (
+        report["metadata"]["stems_dir"] is None
+        and report["tonal_analysis"]["tdms_path"] == "tdms.npy"
+    )
     assert report["schema_version"] == "1.0.0" and "artifacts" not in report
     assert report["metadata"]["analysis_profile"] == "classical_modal"  # tanpura present
     assert abs(report["tonal_analysis"]["tonic"]["hz"] - fx.SA_HZ) <= 2.0
@@ -66,10 +70,21 @@ def test_upload_report_override_round_trip(client, tmp_path):
     rows = client.get("/patterns", params={"within_mask": 4095}).json()
     assert rows[0]["tonic_hz"] == 196.0  # DuckDB mirror updated
 
+    assert len(client.get(f"/songs/{song_id}/pitch").json()["pitch_hz"]) == len(fx.yaman_phrase())
+    assert len(client.get(f"/songs/{song_id}/tdms").json()["tdms"]) == 120
+    assert client.get(f"/songs/{song_id}/audio/mix").status_code == 200
+    assert client.get(f"/songs/{song_id}/audio/vocals").status_code == 404  # not separated
+    assert client.get(f"/songs/{song_id}/audio/..%2Fanalysis.json").status_code == 404
+    assert [s["song_id"] for s in client.get("/songs").json()] == [song_id]
+
     csv_text = client.get(f"/songs/{song_id}/export", params={"format": "csv"}).text
     assert csv_text.startswith("song_id,")
     assert client.delete(f"/songs/{song_id}").json() == {"removed": [song_id]}
     assert client.get(f"/songs/{song_id}").status_code == 404
+
+
+def test_rejects_foreign_host_header(client):
+    assert client.get("/songs", headers={"host": "evil.example"}).status_code == 400
 
 
 def test_rejects_bad_ids_and_values(client):

@@ -5,8 +5,21 @@ import io
 import json
 
 
+def public(report: dict) -> dict:
+    """Copy without absolute paths (they can contain the username): artifacts dropped,
+    stems_dir and tdms_path reduced to cache-relative names."""
+    out = {k: v for k, v in report.items() if k != "artifacts"}
+    if "metadata" in out:
+        out["metadata"] = out["metadata"] | {
+            "stems_dir": "stems" if out["metadata"].get("stems_dir") else None
+        }
+    if "tonal_analysis" in out and "tdms_path" in out["tonal_analysis"]:
+        out["tonal_analysis"] = out["tonal_analysis"] | {"tdms_path": "tdms.npy"}
+    return out
+
+
 def to_json(report: dict) -> str:
-    return json.dumps({k: v for k, v in report.items() if k != "artifacts"}, indent=2)
+    return json.dumps(public(report), indent=2)
 
 
 def to_csv(report: dict) -> str:

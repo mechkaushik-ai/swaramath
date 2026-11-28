@@ -26,24 +26,30 @@ class Store:
         import duckdb
 
         self.con = duckdb.connect(str(path))
+        cols = self.con.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'raga_catalog'"
+        ).fetchall()
+        if cols and ("kind",) not in cols:  # pre-Phase 6 catalog: rebuilt from the JSON below
+            self.con.execute("DROP TABLE raga_catalog")
         self.con.execute(SCHEMA.read_text())
         if self.con.execute("SELECT count(*) FROM raga_catalog").fetchone()[0] == 0:
+            cat = catalog()
+            rows = [
+                ["raga", None, r["name"], r["tradition"], r["mask"], r.get("parent_thaat"),
+                 r.get("parent_melakarta"), r.get("arohana"), r.get("avarohana"),
+                 r.get("vadi"), r.get("samvadi")]
+                for r in cat["ragas"]
+            ] + [
+                ["melakarta", m["number"], m["name"], "carnatic", m["mask"], None, None,
+                 None, None, None, None]
+                for m in cat["melakartas"]
+            ] + [
+                ["thaat", None, t["name"], "hindustani", t["mask"], None, t["melakarta"],
+                 None, None, None, None]
+                for t in cat["thaats"]
+            ]  # fmt: skip
             self.con.executemany(
-                "INSERT INTO raga_catalog VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                [
-                    [
-                        r["name"],
-                        r["tradition"],
-                        r["mask"],
-                        r.get("parent_thaat"),
-                        r.get("parent_melakarta"),
-                        r.get("arohana"),
-                        r.get("avarohana"),
-                        r.get("vadi"),
-                        r.get("samvadi"),
-                    ]  # fmt: skip
-                    for r in catalog()["ragas"]
-                ],
+                "INSERT INTO raga_catalog VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows
             )
 
     def upsert(self, report: dict) -> None:
@@ -52,6 +58,14 @@ class Store:
         ragas = tonal["scale_candidates"]["ragas"]
         sid = meta["song_id"]
         self.con.execute("BEGIN")
+        try:
+            self._write(sid, meta, tonal, rhythm, ragas, report)
+        except Exception:
+            self.con.execute("ROLLBACK")  # never leave the shared connection mid-transaction
+            raise
+        self.con.execute("COMMIT")
+
+    def _write(self, sid, meta, tonal, rhythm, ragas, report) -> None:
         for table in ("songs", "song_instruments", "song_sections"):
             self.con.execute(f"DELETE FROM {table} WHERE song_id = ?", [sid])
         self.con.execute(
@@ -100,7 +114,6 @@ class Store:
                     sec["instruments"],
                 ],  # fmt: skip
             )
-        self.con.execute("COMMIT")
 
     def patterns(self, limit: int = 100, **filters) -> list[dict]:
         """Songs matching every given filter (keys from FILTERS), newest first."""
@@ -123,12 +136,13 @@ class Store:
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
 
-    def compatible_parents(self, song_id: str) -> list[str]:
-        """Catalog ragas whose mask contains the song's scale: (song & parent) = song."""
+    def compatible_parents(self, song_id: str, kind: str = "raga") -> list[str]:
+        """Catalog entries (raga, melakarta or thaat) whose mask contains the song's scale:
+        (song & parent) = song."""
         rows = self.con.execute(
-            "SELECT r.name FROM raga_catalog r, songs s WHERE s.song_id = ?"
+            "SELECT r.name FROM raga_catalog r, songs s WHERE s.song_id = ? AND r.kind = ?"
             " AND (s.bitmask & r.mask) = s.bitmask ORDER BY r.name",
-            [song_id],
+            [song_id, kind],
         ).fetchall()
         return [r[0] for r in rows]
 

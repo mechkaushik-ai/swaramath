@@ -31,18 +31,35 @@ SR = 44100
 DEFAULT_CACHE = Path(os.environ.get("SWARAMATH_CACHE", "data/cache"))
 DURATION_TOLERANCE_S = 0.05
 SCHEMA_VERSION = "1.0.0"
-DRONE_SALIENCE = 0.2  # salience peak height (= stationarity) above which a drone is present
+DRONE_SALIENCE = (
+    0.5  # salience peak (stationarity / 0.15, capped at 1) above which a drone is present
+)
 
 
 def config_hash() -> str:
     """Short hash of every tunable that changes a number in the report."""
-    from swaramath.core.math import scoring, shruti, tdms, tonic
+    from swaramath.core.math import instrument_math, scoring, shruti, structure, tdms, tonic
 
     cfg = {
         "weights": scoring.WEIGHTS,
         "tdms": [tdms.TAU_S, tdms.ALPHA, tdms.SIGMA_BINS],
         "fine_bins": shruti.N_FINE_BINS,
-        "tonic": [tonic.VOCAL_WEIGHT, tonic.N_HARMONICS, tonic.TONIC_FMIN, tonic.TONIC_FMAX],
+        "tonic": [
+            tonic.VOCAL_WEIGHT,
+            tonic.N_HARMONICS,
+            tonic.TONIC_FMIN,
+            tonic.TONIC_FMAX,
+            tonic.DRONE_STATIONARITY,
+            tonic.SNAP_CENTS,
+            DRONE_SALIENCE,
+        ],
+        "structure": [
+            structure.FRAME_S,
+            structure.KERNEL_S,
+            structure.MIN_SECTION_S,
+            structure.LABEL_COSINE,
+        ],
+        "instruments": instrument_math.ACTIVE_THRESHOLD,
         "voicing": swiftf0_pitch.VOICING_THRESHOLD,
     }
     return hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:12]
