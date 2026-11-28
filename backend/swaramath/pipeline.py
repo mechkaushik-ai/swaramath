@@ -7,6 +7,9 @@ data/cache/<song_id>/
     pitch_hz.npy        Stage 2: SwiftF0 on the vocal stem (mix without separation), 0.0 = unvoiced
     confidence.npy      Stage 2: SwiftF0 voicing confidence
     salience.npy        Stage 2: folded multi-pitch salience of the mix (tonic evidence)
+    rhythm.npz          Stage 2: beats, downbeats (Beat This!, librosa fallback), model name
+    instruments.npz     Stage 2: AST + CLAP window probabilities (needs the instruments extra)
+    sections.json       Stage 2: novelty-based sections from mix features
     tdms.npy            Stage 3: 120x120 TDMS for the current tonic
     analysis.json       the report; `rescore` rewrites only its tonal part
 
@@ -22,7 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from swaramath import __version__
-from swaramath.extractors import demucs_sep, pyin_pitch, swiftf0_pitch
+from swaramath.extractors import beat_this_rhythm, demucs_sep, pyin_pitch, swiftf0_pitch
 
 SR = 44100
 DEFAULT_CACHE = Path(os.environ.get("SWARAMATH_CACHE", "data/cache"))
@@ -91,6 +94,8 @@ def run(
     backend: str = "auto",
     separator: Callable[[Path, Path], dict[str, Path]] = demucs_sep.separate,
     pitch_tracker: Callable[[Path], tuple] | None = None,
+    rhythm_tracker: Callable[[Path], tuple] = beat_this_rhythm.track,
+    instrument_classifier: Callable[[Path], tuple] | None = None,
 ) -> dict:
     """Stages 0-3. Models run only when their cached arrays are missing."""
     song_dir = ingest(Path(path), cache_root)
@@ -103,8 +108,12 @@ def run(
     feature_backend = extract_features(song_dir, signals, backend)
     pitch_tracker = pitch_tracker or default_tracker()
     extract_pitch(song_dir, signals.get("vocals", mix), pitch_tracker)
+    extract_rhythm(song_dir, mix, rhythm_tracker)
+    accomp = accompaniment(song_dir, signals)
+    extract_instruments(song_dir, accomp, instrument_classifier or default_classifier())
+    extract_sections(song_dir)
     report = {
-        "schema_version": "0.3.0-partial",
+        "schema_version": "0.4.0-partial",
         "metadata": {
             "song_id": song_dir.name,
             "title": Path(path).stem,
@@ -117,6 +126,9 @@ def run(
             "feature_backend": feature_backend,
             "separation": demucs_sep.model_version() if separate else None,
             "pitch": _pitch_version(pitch_tracker),
+            "rhythm": _npz_model(song_dir / "rhythm.npz"),
+            "instruments": _npz_model(song_dir / "instruments.npz"),
+            "structure": "foote-novelty (ADR 0002)",
         },
         "artifacts": {
             name: str(song_dir / f)
@@ -161,15 +173,109 @@ def extract_pitch(song_dir: Path, lead: Path, tracker: Callable[[Path], tuple]) 
         np.save(song_dir / "salience.npy", tonic.salience_folded(y.T, sr))
 
 
+def default_classifier() -> Callable[[Path], tuple] | None:
+    """AST + CLAP when the instruments extra is installed, else None (instruments skipped)."""
+    from importlib.util import find_spec
+
+    from swaramath.extractors import instruments_ast_clap
+
+    return instruments_ast_clap.classify if find_spec("transformers") else None
+
+
+def _npz_model(path: Path) -> str | None:
+    import numpy as np
+
+    return str(np.load(path)["model"]) if path.exists() else None
+
+
+def extract_rhythm(song_dir: Path, mix: Path, tracker: Callable[[Path], tuple]) -> None:
+    import numpy as np
+
+    out = song_dir / "rhythm.npz"
+    if not out.exists():
+        beats, downbeats, model = tracker(mix)
+        np.savez(out, beats=np.asarray(beats, float), downbeats=np.asarray(downbeats, float),
+                 model=np.array(model))  # fmt: skip
+
+
+def accompaniment(song_dir: Path, signals: dict[str, Path]) -> Path:
+    """drums + bass + other summed to accomp.flac (the mix when there are no stems)."""
+    import soundfile as sf
+
+    parts = [signals[k] for k in ("drums", "bass", "other") if k in signals]
+    if not parts:
+        return signals["mix"]
+    out = song_dir / "accomp.flac"
+    if not out.exists():
+        y, sr = sf.read(str(parts[0]), dtype="float32", always_2d=True)
+        for p in parts[1:]:
+            y = y + sf.read(str(p), dtype="float32", always_2d=True)[0]
+        sf.write(str(out), y, sr)
+    return out
+
+
+def extract_instruments(song_dir: Path, audio: Path, classifier: Callable | None) -> None:
+    import numpy as np
+
+    from swaramath.extractors.instruments_ast_clap import WINDOW_S
+
+    out = song_dir / "instruments.npz"
+    if classifier is None or out.exists():
+        return
+    starts, probs, labels, model = classifier(audio)
+    np.savez(out, starts=np.asarray(starts, float), probs=np.asarray(probs, float),
+             labels=np.array(labels), window_s=WINDOW_S, model=np.array(model))  # fmt: skip
+
+
+def extract_sections(song_dir: Path) -> None:
+    import numpy as np
+
+    from swaramath import features
+    from swaramath.core.math import structure
+
+    out = song_dir / "sections.json"
+    if out.exists():
+        return
+    feats = np.load(song_dir / "features.npz")
+    stacked = np.vstack([feats["mix_chroma"], feats["mix_mfcc"][1:13]])
+    pooled = structure.pool(stacked, features.HOP / SR)
+    secs = structure.sections(pooled, duration_s(song_dir / "mix.flac"))
+    out.write_text(json.dumps(secs))
+
+
 def _stage3(song_dir: Path, report: dict, tonic_hz: float | None = None) -> dict:
     import numpy as np
 
-    from swaramath.analysis import tonal_analysis
+    from swaramath.analysis import rhythm_analysis, section_rollup, tonal_analysis
+    from swaramath.core.math import instrument_math
 
     pitch = np.load(song_dir / "pitch_hz.npy")
     salience = np.load(song_dir / "salience.npy")
     report["tonal_analysis"], surface = tonal_analysis(pitch, salience, tonic_hz)
     np.save(song_dir / "tdms.npy", surface)
+    rhythm = np.load(song_dir / "rhythm.npz")
+    feats = np.load(song_dir / "features.npz")
+    from swaramath import features
+
+    envelopes = {k[: -len("_onset_env")]: feats[k] for k in feats.files if k.endswith("_onset_env")}
+    report["rhythm_analysis"] = rhythm_analysis(
+        rhythm["beats"], rhythm["downbeats"], envelopes, features.HOP / SR,
+        report["metadata"]["duration_s"],
+    )  # fmt: skip
+    inst_path = song_dir / "instruments.npz"
+    if inst_path.exists():
+        z = np.load(inst_path)
+        report["instruments"] = instrument_math.summarize(
+            z["starts"], z["probs"], [str(x) for x in z["labels"]], float(z["window_s"]),
+            str(z["model"]),
+        )  # fmt: skip
+    else:
+        report["instruments"] = []
+    secs = json.loads((song_dir / "sections.json").read_text())
+    report["sections"] = section_rollup(
+        secs, pitch, report["tonal_analysis"]["tonic"]["hz"], rhythm["beats"],
+        report["instruments"],
+    )  # fmt: skip
     (song_dir / "analysis.json").write_text(json.dumps(report, indent=2))
     return report
 
