@@ -1,4 +1,4 @@
-"""swaramath command line: analyze and purge. Later phases add rescore and tonic override."""
+"""swaramath command line: analyze, rescore (tonic override) and purge."""
 
 import argparse
 import json
@@ -21,6 +21,12 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--backend", choices=["auto", "audioflux", "librosa"], default="auto")
     a.add_argument("--no-cache", action="store_true", help="delete audio and stems afterwards")
 
+    r = sub.add_parser("rescore", help="re-run the maths on a cached song (tonic override)")
+    r.add_argument("song_id")
+    r.add_argument("--tonic", type=float, help="Sa in Hz; omit to re-estimate")
+    r.add_argument("-o", "--output", type=Path)
+    r.add_argument("--cache-dir", type=Path)
+
     p = sub.add_parser("purge", help="delete cached audio, stems and arrays")
     p.add_argument("song_id", nargs="?")
     p.add_argument("--all", action="store_true")
@@ -34,13 +40,16 @@ def main(argv: list[str] | None = None) -> int:
     from swaramath import pipeline
 
     cache = args.cache_dir or pipeline.DEFAULT_CACHE
-    if args.command == "analyze":
-        report = pipeline.run(
-            args.audio, cache, separate=not args.no_separate, backend=args.backend
-        )
-        if args.no_cache:
-            pipeline.purge(cache, report["metadata"]["song_id"])
-            report["artifacts"] = {}
+    if args.command in ("analyze", "rescore"):
+        if args.command == "rescore":
+            report = pipeline.rescore(args.song_id, args.tonic, cache)
+        else:
+            report = pipeline.run(
+                args.audio, cache, separate=not args.no_separate, backend=args.backend
+            )
+            if args.no_cache:
+                pipeline.purge(cache, report["metadata"]["song_id"])
+                report["artifacts"] = {}
         text = json.dumps(report, indent=2)
         if args.output:
             args.output.write_text(text)

@@ -28,3 +28,10 @@ Measured on the synthetic fixtures at 44.1 kHz, hop 1024, n_fft 4096 (`tests/tes
 
 - Chroma (CQT): audioFlux and librosa frames align. Time-averaged profile cosine >= 0.99, median per-frame cosine >= 0.95.
 - MFCC: audioFlux frames are uncentered and use the HTK mel scale, so the librosa backend uses `center=False, htk=True`. Pearson r >= 0.93 on coefficients 0-5; higher coefficients drift to about 0.88, so only 0-5 are compared. Absolute scales differ (natural log vs dB).
+
+## Phase 3: tonic and pitch notes
+
+- Tonic (`core/math/tonic.py`): pitch class from a folded harmonic-sum salience of the median mix spectrum (a drone dominates; melody fades in the median) plus half-weighted vocal pitch histogram. Salience is scaled by stationarity (median/mean spectral energy: about 0.46 with a tanpura, 0.01 for a bare melody), so a mix without a drone barely moves the estimate. Octave = highest one not above the median voiced pitch. On the drone fixtures at Sa 130, 146.83, 220 and 261.63 Hz the error is under 0.1 Hz.
+- Without a drone, the tonic comes from the vocal histogram alone. That works when Sa is the most sung note (Bhupali fixture) and fails on the Yaman phrase, where Sa is rare. The top-3 candidates and `swaramath rescore --tonic` cover this.
+- SwiftF0 on a mix with a drone drops lead notes that sit on drone partials (confidence < 0.5 on Re, Ga, Pa and Sa in the Yaman fixture). Pitch therefore runs on the Demucs vocal stem; `--no-separate` is a quick mode only.
+- pYIN (librosa, 16 kHz, hop 256) is the no-model fallback when the `pitch` extra is absent. It is about 6 s per 9 s clip on CPU.

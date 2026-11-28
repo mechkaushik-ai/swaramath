@@ -1565,7 +1565,8 @@ features = [
     { name = "soundfile" },
 ]
 pitch = [
-    { name = "swift-f0" },
+    { name = "soundfile" },
+    { name = "swift-f0", extra = ["audio"] },
 ]
 rhythm = [
     { name = "beat-this" },
@@ -1600,8 +1601,9 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.1,<2.6" },
     { name = "scipy", specifier = ">=1.15" },
     { name = "soundfile", marker = "extra == 'features'", specifier = ">=0.12.1" },
+    { name = "soundfile", marker = "extra == 'pitch'", specifier = ">=0.12.1" },
     { name = "soundfile", marker = "extra == 'separation'", specifier = ">=0.12.1" },
-    { name = "swift-f0", marker = "extra == 'pitch'", specifier = ">=0.3,<0.4" },
+    { name = "swift-f0", extras = ["audio"], marker = "extra == 'pitch'", specifier = ">=0.3,<0.4" },
     { name = "torch", marker = "extra == 'rhythm'", specifier = ">=2.1" },
     { name = "torch", marker = "extra == 'separation'", specifier = ">=2.1" },
     { name = "torchaudio", marker = "extra == 'rhythm'", specifier = ">=2.1" },
@@ -1626,6 +1628,12 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ee/9d/bd55c39bb34c5c2bb1277e7ec6f4a969eabbf02488fa3c1f756623fa76f4/swift_f0-0.3.0.tar.gz", hash = "sha256:e3abfc52cad6a7bb738660f8e93831f9084c22301ed59d541c2d16dac7a2c1ce", size = 119608, upload-time = "2026-09-25T15:36:27.153Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/21/ac6c76119a776e4281da61e22828f992bb2e34b74edfcd3987dca97a6180/swift_f0-0.3.0-py3-none-any.whl", hash = "sha256:d7240c7c94b1d3e8f0e0cd2701b79be89a0f23a19cd5f944895a6518ecad72f3", size = 116429, upload-time = "2026-09-25T15:36:25.761Z" },
+]
+
+[package.optional-dependencies]
+audio = [
+    { name = "soundfile" },
+    { name = "soxr" },
 ]
 
 [[package]]

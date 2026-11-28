@@ -18,8 +18,19 @@ from tests.fixtures import generate_synthetic as fx  # noqa: E402
 @pytest.fixture
 def song(tmp_path):
     path = tmp_path / "yaman.wav"
-    sf.write(path, fx.render_sine(fx.yaman_phrase()), 44100)
+    sf.write(path, fx.with_tanpura(fx.yaman_phrase()), 44100)
     return path
+
+
+def fake_tracker(audio_path):
+    """Stands in for SwiftF0: the fixture's exact contour."""
+    contour = fx.yaman_phrase()
+    return contour, np.ones_like(contour)
+
+
+@pytest.fixture(autouse=True)
+def no_models(monkeypatch):
+    monkeypatch.setattr(pipeline, "default_tracker", lambda: fake_tracker)
 
 
 def fake_separator(calls, trim_s=0.0):
@@ -87,3 +98,34 @@ def test_cli_analyze_no_cache(song, tmp_path):
     assert main([*args, "--no-separate", "--no-cache", "--backend", "librosa"]) == 0
     assert out.exists()
     assert list(cache.iterdir()) == []  # audio and arrays deleted
+
+
+def test_run_writes_tonal_analysis_and_tonic_override_skips_models(song, tmp_path):
+    cache = tmp_path / "cache"
+    report = pipeline.run(song, cache, separator=fake_separator([]), backend="librosa")
+    tonal = report["tonal_analysis"]
+    assert abs(tonal["tonic"]["hz"] - fx.SA_HZ) <= 2.0
+    assert "Yaman" in [r["name"] for r in tonal["scale_candidates"]["ragas"][:3]]
+    assert report["provenance"]["pitch"] == "fake_tracker"
+
+    def boom(*_):
+        raise AssertionError("a model ran during rescore")
+
+    pipeline.run(song, cache, separator=fake_separator([]), pitch_tracker=boom)  # cache hit
+    sid = report["metadata"]["song_id"]
+    t0 = time.perf_counter()
+    over = pipeline.rescore(sid, 196.0, cache)  # Pa as Sa
+    assert time.perf_counter() - t0 < 0.1  # SPEC: override < 100 ms
+    assert over["tonal_analysis"]["tonic"] == {"hz": 196.0, "confidence": 1.0, "source": "override"}
+    assert over["tonal_analysis"]["bitmask"] != tonal["bitmask"]
+    assert pipeline.rescore(sid, None, cache)["tonal_analysis"]["tonic"] == tonal["tonic"]
+    with pytest.raises(FileNotFoundError):
+        pipeline.rescore("../" + tmp_path.name, None, cache)
+
+
+def test_cli_rescore(song, tmp_path, capsys):
+    cache = tmp_path / "cache"
+    sid = pipeline.run(song, cache, separate=False, backend="librosa")["metadata"]["song_id"]
+    capsys.readouterr()
+    assert main(["rescore", sid, "--tonic", "261.63", "--cache-dir", str(cache)]) == 0
+    assert '"source": "override"' in capsys.readouterr().out
