@@ -1,0 +1,89 @@
+import shutil
+import time
+
+import numpy as np
+import pytest
+
+sf = pytest.importorskip("soundfile")
+pytest.importorskip("librosa")
+if shutil.which("ffmpeg") is None:
+    pytest.skip("ffmpeg not installed", allow_module_level=True)
+
+from swaramath import pipeline  # noqa: E402
+from swaramath.cli import main  # noqa: E402
+from swaramath.extractors import demucs_sep  # noqa: E402
+from tests.fixtures import generate_synthetic as fx  # noqa: E402
+
+
+@pytest.fixture
+def song(tmp_path):
+    path = tmp_path / "yaman.wav"
+    sf.write(path, fx.render_sine(fx.yaman_phrase()), 44100)
+    return path
+
+
+def fake_separator(calls, trim_s=0.0):
+    """Stands in for Demucs: copies the mix into four stems and counts invocations."""
+
+    def separate(mix, stems_dir):
+        paths = demucs_sep.stem_paths(stems_dir)
+        if all(p.exists() for p in paths.values()):
+            return paths
+        calls.append(mix)
+        y, sr = sf.read(mix)
+        y = y[: len(y) - int(trim_s * sr)]
+        stems_dir.mkdir(parents=True, exist_ok=True)
+        for p in paths.values():
+            sf.write(p, y, sr)
+        return paths
+
+    return separate
+
+
+def test_ingest_decodes_to_44k_stereo_and_cache_hits_fast(song, tmp_path):
+    cache = tmp_path / "cache"
+    song_dir = pipeline.ingest(song, cache)
+    info = sf.info(song_dir / "mix.flac")
+    assert (info.samplerate, info.channels) == (44100, 2)
+    assert song_dir.name == pipeline.song_id(song) and len(song_dir.name) == 16
+    t0 = time.perf_counter()
+    assert pipeline.ingest(song, cache) == song_dir
+    assert time.perf_counter() - t0 < 0.05  # Phase 2 gate: cache hit < 50 ms
+
+
+def test_run_separates_once_and_writes_features(song, tmp_path):
+    cache, calls = tmp_path / "cache", []
+    report = pipeline.run(song, cache, separator=fake_separator(calls), backend="librosa")
+    pipeline.run(song, cache, separator=fake_separator(calls), backend="librosa")
+    assert len(calls) == 1  # Demucs never runs twice per file
+    feats = np.load(report["artifacts"]["features"])
+    for signal in ("mix", *demucs_sep.STEMS):
+        assert feats[f"{signal}_chroma"].shape[0] == 12
+        assert np.isfinite(feats[f"{signal}_mfcc"]).all()
+    assert report["provenance"]["feature_backend"].startswith("librosa")
+    expected_s = len(fx.render_sine(fx.yaman_phrase())) / 44100
+    assert report["metadata"]["duration_s"] == pytest.approx(expected_s, abs=0.001)
+
+
+def test_stem_duration_mismatch_is_rejected(song, tmp_path):
+    with pytest.raises(ValueError, match="stem"):
+        pipeline.run(song, tmp_path / "c", separator=fake_separator([], trim_s=1.0))
+
+
+def test_purge_one_and_all(song, tmp_path):
+    cache = tmp_path / "cache"
+    sid = pipeline.ingest(song, cache).name
+    (cache / "other").mkdir()
+    assert pipeline.purge(cache, "../" + tmp_path.name) == []  # never escapes the cache root
+    assert pipeline.purge(cache, sid) == [sid]
+    assert pipeline.purge(cache) == ["other"]
+    assert list(cache.iterdir()) == []
+
+
+def test_cli_analyze_no_cache(song, tmp_path):
+    out = tmp_path / "report.json"
+    cache = tmp_path / "cache"
+    args = ["analyze", str(song), "-o", str(out), "--cache-dir", str(cache)]
+    assert main([*args, "--no-separate", "--no-cache", "--backend", "librosa"]) == 0
+    assert out.exists()
+    assert list(cache.iterdir()) == []  # audio and arrays deleted

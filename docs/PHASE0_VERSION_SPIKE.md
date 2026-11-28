@@ -21,3 +21,10 @@ Date: 2026-11-28. Versions from PyPI; "works" means installed into a clean Pytho
 
 - Model weights (Demucs, Beat This!, AST, CLAP) download on first use. Docker image should pre-fetch them, or the first run needs network access.
 - Re-run this spike before writing lockfile pins for a phase that adds a heavy dependency.
+
+## Phase 2: feature parity tolerances
+
+Measured on the synthetic fixtures at 44.1 kHz, hop 1024, n_fft 4096 (`tests/test_feature_parity.py`):
+
+- Chroma (CQT): audioFlux and librosa frames align. Time-averaged profile cosine >= 0.99, median per-frame cosine >= 0.95.
+- MFCC: audioFlux frames are uncentered and use the HTK mel scale, so the librosa backend uses `center=False, htk=True`. Pearson r >= 0.93 on coefficients 0-5; higher coefficients drift to about 0.88, so only 0-5 are compared. Absolute scales differ (natural log vs dB).
