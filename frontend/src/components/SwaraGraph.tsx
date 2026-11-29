@@ -133,20 +133,24 @@ export function SwaraGraph({ songId, separated, duration, tonicHz, onTime }: Pro
   useEffect(() => { layer.current = null }, [shownKey, contours, lo, hi, follow, tonicHz, duration, H]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => paint(time))
 
-  // Keep every stem's <audio> on the vocals clock; muted stems keep playing silently so
-  // switching one back on is instant and in sync.
+  // Keep every stem's <audio> on the vocals clock. Muted stems keep playing silently so that
+  // switching one back on is instant, but a browser may still pause a muted or stalled element
+  // (power saving, hidden tab, buffering), so while we are playing anything paused is resumed.
   useEffect(() => {
     let raf = 0
     const tick = () => {
       const lead = audio.current[stems[0]]
-      if (lead && !lead.paused) {
-        for (const s of stems.slice(1)) {
+      if (lead && playing) {
+        if (lead.ended) setPlaying(false)
+        for (const s of stems) {
           const a = audio.current[s]
-          if (a && Math.abs(a.currentTime - lead.currentTime) > 0.05) a.currentTime = lead.currentTime
+          if (!a || lead.ended) continue
+          if (a.paused) void a.play().catch(() => undefined)
+          // no re-seek while a seek is still loading, or a slow stream would never catch up
+          if (a !== lead && !a.seeking && Math.abs(a.currentTime - lead.currentTime) > 0.1) a.currentTime = lead.currentTime
         }
         setTime(lead.currentTime)
         onTime(lead.currentTime)
-        if (lead.ended) setPlaying(false)
       }
       raf = requestAnimationFrame(tick)
     }
