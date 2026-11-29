@@ -92,6 +92,24 @@ def test_rejects_foreign_host_header(client):
     assert client.get("/songs", headers={"host": "evil.example"}).status_code == 400
 
 
+def test_cors_allows_only_listed_origins(tmp_path):
+    ui = "https://swaramath.lovable.app"
+    app = create_app(tmp_path / "c", cors_origins=[ui])
+    with TestClient(app, base_url="http://127.0.0.1") as c:
+        pre = c.options("/songs", headers={
+            "origin": ui, "access-control-request-method": "POST",
+            "access-control-request-private-network": "true"})  # fmt: skip
+        assert pre.headers["access-control-allow-origin"] == ui
+        assert pre.headers["access-control-allow-private-network"] == "true"
+        other = c.get("/songs", headers={"origin": "https://evil.example"})
+        assert "access-control-allow-origin" not in other.headers
+
+
+def test_no_cors_by_default(client):
+    r = client.get("/songs", headers={"origin": "https://swaramath.lovable.app"})
+    assert "access-control-allow-origin" not in r.headers
+
+
 def test_rejects_bad_ids_and_values(client):
     assert client.get("/songs/..%2F..%2Fetc").status_code == 404
     assert client.get("/jobs/nope").status_code == 404

@@ -4,6 +4,7 @@ leaves the machine.
 """
 
 import json
+import os
 import re
 import threading
 import time
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
@@ -34,7 +36,18 @@ class TonicOverride(BaseModel):
     hz: float | None = None  # None re-estimates
 
 
-def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None = None) -> FastAPI:
+def cors_origins_from_env() -> list[str]:
+    """Exact browser origins (e.g. a Lovable app URL) allowed to call this local engine.
+    Comma-separated in SWARAMATH_CORS_ORIGINS; empty means same-origin only (ADR 0003)."""
+    raw = os.environ.get("SWARAMATH_CORS_ORIGINS", "")
+    return [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+
+
+def create_app(
+    cache_root: Path = pipeline.DEFAULT_CACHE,
+    db_path: Path | None = None,
+    cors_origins: list[str] | None = None,
+) -> FastAPI:
     cache_root = Path(cache_root)
     cache_root.mkdir(parents=True, exist_ok=True)
     store = Store(db_path or cache_root / "swaramath.duckdb")
@@ -43,6 +56,14 @@ def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None =
     worker = ThreadPoolExecutor(max_workers=1)  # models are heavy: one song at a time
     app = FastAPI(title="SwaraMath", version=pipeline.__version__)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=TRUSTED_HOSTS)
+    origins = cors_origins_from_env() if cors_origins is None else cors_origins
+    if origins:
+        # Added last so it is outermost: the hosted UI's browser talks to 127.0.0.1 directly,
+        # so audio still never leaves the machine. Private-network header for Chrome.
+        app.add_middleware(
+            CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"],
+            allow_headers=["Content-Type"], allow_private_network=True,
+        )  # fmt: skip
 
     def report_path(song_id: str) -> Path:
         if not SONG_ID.match(song_id):

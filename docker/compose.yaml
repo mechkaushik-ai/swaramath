@@ -7,6 +7,9 @@ services:
         # everything the workbench uses: stems, pitch, beats, instrument tags, API
         EXTRAS: --extra features --extra pitch --extra separation --extra rhythm --extra instruments --extra api
     command: ["serve", "--host", "0.0.0.0", "--cache-dir", "/app/data/cache"]
+    environment:
+      # Web app URLs (e.g. your Lovable app) allowed to talk to this engine. Set in docker/.env.
+      SWARAMATH_CORS_ORIGINS: ${SWARAMATH_CORS_ORIGINS:-}
     ports:
       - "127.0.0.1:8000:8000"  # reachable from this machine only
     volumes:
