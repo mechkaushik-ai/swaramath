@@ -1,8 +1,8 @@
 import type { Instrument, Section } from '../api'
 
-interface Props { instruments: Instrument[]; sections: Section[]; duration: number; time: number }
+interface Props { instruments: Instrument[]; sections: Section[]; duration: number; time: number; ran: boolean }
 
-export function InstrumentTimeline({ instruments, sections, duration, time }: Props) {
+export function InstrumentTimeline({ instruments, sections, duration, time, ran }: Props) {
   const pct = (t: number) => `${(100 * t) / Math.max(duration, 1e-9)}%`
   return (
     <section className="timeline" aria-label="Sections and instruments">
@@ -27,7 +27,11 @@ export function InstrumentTimeline({ instruments, sections, duration, time }: Pr
           </div>
         </div>
       ))}
-      {instruments.length === 0 && <p className="muted">No instruments detected (install the instruments extra).</p>}
+      {instruments.length === 0 && (
+        <p className="muted">{ran
+          ? 'No instrument was confident enough to show.'
+          : 'Instrument tagging did not run: the backend lacks the instruments extra. Rebuild it, then analyse the song again.'}</p>
+      )}
     </section>
   )
 }

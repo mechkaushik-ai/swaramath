@@ -20,10 +20,11 @@ aside button { width: 100%; text-align: left; background: none; border: 0; paddi
 .summary dt { color: var(--muted); }
 .summary dd { margin: 0; }
 .tonic .candidates, .tonic form { display: flex; gap: 0.5rem; margin: 0.5rem 0; flex-wrap: wrap; }
-.mixer { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
-.mixer .stems { display: flex; gap: 1rem; flex-basis: 100%; }
-.mixer .stems label { display: flex; flex-direction: column; font-size: 0.85rem; }
-canvas.pitch { width: 100%; max-width: 900px; border: 1px solid #8884; }
+.swara-graph .controls, .swara-graph .stems { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.5rem 0; }
+.swara-graph .stem { display: flex; gap: 0.4rem; align-items: center; border: 2px solid; border-radius: 6px; padding: 0.2rem 0.5rem; }
+.swara-graph .stem label { display: flex; gap: 0.3rem; align-items: center; }
+.swara-graph .swatch { display: inline-block; width: 14px; height: 4px; border-radius: 2px; }
+canvas.pitch { width: 100%; border: 1px solid #8884; cursor: crosshair; }
 .timeline .row { display: flex; align-items: center; gap: 0.5rem; margin: 2px 0; }
 .timeline .name { width: 140px; font-size: 0.85rem; }
 .timeline .track { position: relative; flex: 1; height: 18px; background: #8882; }

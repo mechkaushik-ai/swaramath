@@ -158,6 +158,7 @@ def run(
     on_stage("pitch")
     pitch_tracker = pitch_tracker or default_tracker()
     extract_pitch(song_dir, signals.get("vocals", mix), pitch_tracker)
+    extract_stem_pitch(song_dir, signals, pitch_tracker)
     on_stage("rhythm")
     extract_rhythm(song_dir, mix, rhythm_tracker)
     on_stage("instruments")
@@ -225,6 +226,21 @@ def extract_pitch(song_dir: Path, lead: Path, tracker: Callable[[Path], tuple]) 
     if not (song_dir / "salience.npy").exists():
         y, sr = sf.read(str(song_dir / "mix.flac"), dtype="float32", always_2d=True)
         np.save(song_dir / "salience.npy", tonic.salience_folded(y.T, sr))
+
+
+DISPLAY_STEMS = ("bass", "other")  # pitched accompaniment stems drawn beside the vocal contour
+
+
+def extract_stem_pitch(song_dir: Path, signals: dict[str, Path], tracker: Callable) -> None:
+    """pitch_{stem}.npy for bass and other, for the workbench graph only (analysis stays on
+    the lead). On a polyphonic stem the tracker follows the predominant line."""
+    import numpy as np
+
+    for stem in DISPLAY_STEMS:
+        out = song_dir / f"pitch_{stem}.npy"
+        if stem in signals and not out.exists():
+            pitch, _ = tracker(signals[stem])
+            np.save(out, np.nan_to_num(np.asarray(pitch, dtype=float)))
 
 
 def default_classifier() -> Callable[[Path], tuple] | None:

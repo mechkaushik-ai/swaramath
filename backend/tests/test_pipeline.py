@@ -124,6 +124,9 @@ def test_run_writes_tonal_analysis_and_tonic_override_skips_models(song, tmp_pat
     assert secs[0]["start"] == 0.0 and secs[-1]["end"] == report["metadata"]["duration_s"]
     assert "tanpura" in secs[0]["instruments"]
     assert set(report["rhythm_analysis"]["onset_density"]) == {"mix", *demucs_sep.STEMS}
+    song_dir = cache / report["metadata"]["song_id"]
+    for stem in pipeline.DISPLAY_STEMS:  # graph contours; the boom re-run below proves caching
+        assert np.load(song_dir / f"pitch_{stem}.npy").ndim == 1
 
     def boom(*_):
         raise AssertionError("a model ran during rescore")

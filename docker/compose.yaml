@@ -4,7 +4,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.backend
       args:
-        EXTRAS: --extra features --extra pitch --extra api
+        # everything the workbench uses: stems, pitch, beats, instrument tags, API
+        EXTRAS: --extra features --extra pitch --extra separation --extra rhythm --extra instruments --extra api
     command: ["serve", "--host", "0.0.0.0", "--cache-dir", "/app/data/cache"]
     ports:
       - "127.0.0.1:8000:8000"  # reachable from this machine only
