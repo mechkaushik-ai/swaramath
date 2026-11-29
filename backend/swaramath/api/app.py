@@ -10,7 +10,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -127,12 +127,17 @@ def create_app(cache_root: Path = pipeline.DEFAULT_CACHE, db_path: Path | None =
             return store.patterns(limit=min(max(limit, 1), 1000))
 
     @app.get("/songs/{song_id}/pitch")
-    def pitch(song_id: str) -> dict:
-        """Lead contour for the pitch view: Hz per 16 ms frame, 0.0 = unvoiced."""
+    def pitch(song_id: str, stem: Literal["vocals", "bass", "other"] = "vocals") -> dict:
+        """Contour for the swara graph: Hz per 16 ms frame, 0.0 = unvoiced. vocals is the lead
+        (the mix when not separated); bass and other exist only for separated songs."""
         import numpy as np
 
         report_path(song_id)
-        hz = np.load(cache_root / song_id / "pitch_hz.npy")
+        name = "pitch_hz.npy" if stem == "vocals" else f"pitch_{stem}.npy"
+        path = cache_root / song_id / name
+        if not path.exists():
+            raise HTTPException(404, f"no pitch for {stem}")
+        hz = np.load(path)
         return {"hop_s": 0.016, "pitch_hz": np.round(hz, 2).tolist()}
 
     @app.get("/songs/{song_id}/tdms")

@@ -3,8 +3,7 @@ import { type Report, type SongRow, SWARAS, api, maskToSwaras } from './api'
 import { Heatmap } from './components/Heatmap'
 import { InstrumentTimeline } from './components/InstrumentTimeline'
 import { PatternExplorer } from './components/PatternExplorer'
-import { PitchView } from './components/PitchView'
-import { StemMixer } from './components/StemMixer'
+import { SwaraGraph } from './components/SwaraGraph'
 import { TonicPanel } from './components/TonicPanel'
 
 function Upload({ onDone }: { onDone: (id: string) => void }) {
@@ -37,7 +36,6 @@ export default function App() {
   const [songs, setSongs] = useState<SongRow[]>([])
   const [songId, setSongId] = useState<string | null>(null)
   const [report, setReport] = useState<Report | null>(null)
-  const [pitch, setPitch] = useState<{ hop_s: number; pitch_hz: number[] } | null>(null)
   const [tdms, setTdms] = useState<number[][]>([])
   const [time, setTime] = useState(0)
   const [tab, setTab] = useState<'song' | 'patterns'>('song')
@@ -46,8 +44,8 @@ export default function App() {
   useEffect(refreshSongs, [refreshSongs])
   useEffect(() => {
     if (!songId) return
-    void Promise.all([api.report(songId), api.pitch(songId), api.tdms(songId)]).then(([r, p, t]) => {
-      setReport(r); setPitch(p); setTdms(t.tdms)
+    void Promise.all([api.report(songId), api.tdms(songId)]).then(([r, t]) => {
+      setReport(r); setTdms(t.tdms)
     })
   }, [songId])
 
@@ -95,14 +93,13 @@ export default function App() {
                 <dt>Thaat</dt><dd>{t.scale_candidates.thaats.join(', ') || 'none'}</dd>
               </dl>
               <TonicPanel report={report} onOverride={override} />
-              <StemMixer key={report.metadata.song_id} songId={report.metadata.song_id}
-                separated={report.metadata.stems_dir !== null} duration={report.metadata.duration_s} onTime={setTime} />
-              {pitch && t.tonic.hz && (
-                <PitchView pitchHz={pitch.pitch_hz} hopS={pitch.hop_s} tonicHz={t.tonic.hz} time={time}
-                  shrutiWeights={t.shruti_22_weights} />
-              )}
+              {t.tonic.hz ? (
+                <SwaraGraph key={report.metadata.song_id} songId={report.metadata.song_id}
+                  separated={report.metadata.stems_dir !== null} duration={report.metadata.duration_s}
+                  tonicHz={t.tonic.hz} onTime={setTime} />
+              ) : <p className="muted">No tonic found, so there is no swara graph. Set Sa in the tonic panel.</p>}
               <InstrumentTimeline instruments={report.instruments} sections={report.sections}
-                duration={report.metadata.duration_s} time={time} />
+                duration={report.metadata.duration_s} time={time} ran={report.provenance.instruments !== null} />
               <h3>Raga ranking</h3>
               <table className="ragas">
                 <thead><tr><th>Raga</th><th>Score</th><th>PCD</th><th>Markov</th><th>TDMS</th><th>ML</th></tr></thead>

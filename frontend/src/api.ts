@@ -28,6 +28,7 @@ export interface Section {
 }
 export interface Report {
   schema_version: string
+  provenance: { instruments: string | null }
   metadata: {
     song_id: string
     title: string
@@ -70,7 +71,7 @@ async function json<T>(r: Response): Promise<T> {
 export const api = {
   songs: () => fetch('/api/songs').then((r) => json<SongRow[]>(r)),
   report: (id: string) => fetch(`/api/songs/${id}`).then((r) => json<Report>(r)),
-  pitch: (id: string) => fetch(`/api/songs/${id}/pitch`).then((r) => json<{ hop_s: number; pitch_hz: number[] }>(r)),
+  pitch: (id: string, stem = 'vocals') => fetch(`/api/songs/${id}/pitch?stem=${stem}`).then((r) => json<{ hop_s: number; pitch_hz: number[] }>(r)),
   tdms: (id: string) => fetch(`/api/songs/${id}/tdms`).then((r) => json<{ tdms: number[][] }>(r)),
   audioUrl: (id: string, name: string) => `/api/songs/${id}/audio/${name}`,
   setTonic: (id: string, hz: number | null) =>

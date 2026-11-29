@@ -71,6 +71,8 @@ def test_upload_report_override_round_trip(client, tmp_path):
     assert rows[0]["tonic_hz"] == 196.0  # DuckDB mirror updated
 
     assert len(client.get(f"/songs/{song_id}/pitch").json()["pitch_hz"]) == len(fx.yaman_phrase())
+    assert client.get(f"/songs/{song_id}/pitch?stem=bass").status_code == 404  # not separated
+    assert client.get(f"/songs/{song_id}/pitch?stem=../x").status_code == 422
     assert len(client.get(f"/songs/{song_id}/tdms").json()["tdms"]) == 120
     assert client.get(f"/songs/{song_id}/audio/mix").status_code == 200
     assert client.get(f"/songs/{song_id}/audio/vocals").status_code == 404  # not separated
